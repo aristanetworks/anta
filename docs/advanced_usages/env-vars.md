@@ -21,12 +21,14 @@ ANTA exposes several environment variables that allow you to configure its behav
 | -------- | ------- | ----------- | ----------- |
 | `ANTA_HTTPX_TRUST_ENV` | `true` | AsyncEOSDevice | Configures the `trust_env` parameter for the underlying HTTPX client. When false, HTTPX ignores environment variables for proxy and SSL settings. See the [HTTPX documentation](https://www.python-httpx.org/environment_variables/) for details. |
 | `ANTA_SSL_CIPHERS` | unset | AsyncEOSDevice | OpenSSL cipher list used by HTTPS eAPI connections without explicit per-device `ssl_params`. Custom ciphers may reduce TLS security. |
-| `ANTA_NOFILE` | `16384` | ANTA runner | Maximum number of open file descriptors for the ANTA process. The soft limit is raised to this value but never above the system hard limit. Ignored on non-POSIX systems such as Windows. |
+| `ANTA_NOFILE` | `16384` | ANTA runner | Maximum number of open file descriptors for the ANTA process. The soft limit is set to the lower of this value and the system hard limit, so it is also lowered if the current soft limit is higher. Ignored on non-POSIX systems such as Windows. |
 | `ANTA_MAX_CONCURRENCY` | `50000` | ANTA runner | Maximum number of tests that can run concurrently in the event loop. See the [FAQ](../faq.md) for guidance on tuning this value. |
 
 ## CLI options
 
-Most `anta` CLI options can also be set with an environment variable. The command line value takes precedence over the environment variable. The CLI help (`--help`) displays the variable name next to each option.
+Many `anta` CLI options can also be set with an environment variable. The command line value takes precedence over the environment variable. The CLI help (`--help`) displays the variable name next to the options that expose one.
+
+Options without an explicit variable name can still be set through an automatic name: `ANTA_`, then the command names, then the option name, all in upper case with dashes replaced by underscores. For example, `anta --log-level` reads `ANTA_LOG_LEVEL` and `anta nrfu --dry-run` reads `ANTA_NRFU_DRY_RUN`.
 
 | Variable | CLI option | Default | Description |
 | -------- | ---------- | ------- | ----------- |
@@ -45,6 +47,9 @@ Most `anta` CLI options can also be set with an environment variable. The comman
 | `ANTA_CATALOG_FORMAT` | `--catalog-format` | `yaml` | Format of the catalog file, either `yaml` or `json`. |
 | `ANTA_TAGS` | `--tags` | none | Comma-separated list of tags used to filter devices or tests, for example `tag1,tag2,tag3`. |
 | `ANTA_DISCONNECT_INVENTORY` | `--disconnect` / `--no-disconnect` | `true` | Disconnect the inventory devices once the `anta nrfu` run is complete. |
+| `ANTA_LOG_LEVEL` | `--log-level`, `-l` | `INFO` | ANTA logging level: `CRITICAL`, `ERROR`, `WARNING`, `INFO` or `DEBUG`. |
+| `ANTA_LOG_FILE` | `--log-file` | none | Send the logs to a file. |
+| `ANTA_NRFU_DRY_RUN` | `--dry-run` | `false` | Run `anta nrfu` but stop before executing the tests. Considers all devices as connected. |
 
 !!! warning
     Avoid exporting `ANTA_PASSWORD` and `ANTA_ENABLE_PASSWORD` in shared shells or committing them to scripts. Prefer `--prompt` or a secrets manager when possible.
