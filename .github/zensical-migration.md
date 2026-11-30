@@ -51,6 +51,12 @@ After this PR merges, no further implementation is scheduled. The remaining work
 
 | Action | Status / scope |
 | --- | --- |
-| Revisit upstream replacements during tooling upgrades | Conditional: Mike compatibility and zoom interactions. Git date replacement is complete with 0.1.3. |
+## Left to do
+
+After this PR merges, no further implementation is scheduled. The remaining work is conditional maintenance.
+
+| Action | Status / scope |
+| --- | --- |
+| Revisit upstream replacements during tooling upgrades | Conditional: Mike compatibility and zoom interactions. |
 
 For routine upgrades, update the Zensical pin in the doc dependency group and refresh `uv.lock`, then run a clean strict build. Documentation CI and deployment fetch full Git history for native revision dates. Strict builds report untracked pages with no eligible history; commit new pages before the final strict build. Check inventory coverage and type links when adding tests or input models. Check browser interactions when the UI or helpers change; use a disposable Mike preview when version URLs or deployment behavior change. Existing maintainer browser testing and DOM regression checks do not establish exhaustive browser/touch coverage. Never use the production publishing wrapper for a local preview.
