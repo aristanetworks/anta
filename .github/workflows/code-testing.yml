@@ -9,8 +9,8 @@ on:
     types: [checks_requested]
 
 concurrency:
-  # Cancel superseded PR runs without cancelling other merge groups.
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Cancel superseded PR runs; keep pushes and merge groups independent.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions:
