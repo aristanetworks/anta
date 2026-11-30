@@ -38,7 +38,7 @@ These are decisions, not an implementation backlog. Revisit only for a concrete 
 | Markdown exports / Copy as Markdown | Parked, tested on 0.0.70. Purpose: provide rendered text, generated API content, and expanded snippets for AI ingestion or copying into a chat. Its practical benefit for ANTA is unproven: no concrete workflow needs it. API object links disappear; selected exports have missing destinations unless all pages are exported. Image removal is intentional and accepted. No further work is planned unless a concrete need emerges and relevant upstream improvements warrant another look. |
 | Wholesale API page generation | Keep curated pages: pairing, examples, filters, compatibility notes, and stable URLs matter more than removing boilerplate. |
 | GitHub alerts / Obsidian callouts | Keep standard admonitions: no shared-source requirement warrants another syntax. |
-| Replacing custom zoom or Mike helpers | Keep working implementations until native alternatives meet the same requirements. Git dates now use native support. |
+| Replacing custom zoom or Mike helpers | Keep working implementations until native alternatives meet the same requirements. |
 | Social cards | Deferred: no agreed branding/use case to justify the assets and build cost. |
 | Instant link previews | Deferred: no demonstrated navigation benefit to justify possible clutter and overlay conflicts. |
 | Blog / RSS | Deferred: no publication owner or feed date/version policy. |
