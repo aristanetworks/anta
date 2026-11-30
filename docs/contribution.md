@@ -420,8 +420,6 @@ Run the same build command used by CI before opening a documentation PR:
 zensical build --strict
 ```
 
-Page update dates use native Git revision history. Commit new documentation pages before the final strict build; pages with no Git history produce a diagnostic and fail strict validation. CI and deployment checkouts fetch the full history.
-
 Use `zensical build --clean` when you want to remove the previous generated output before building locally:
 
 ```bash
