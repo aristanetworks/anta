@@ -65,8 +65,6 @@ jobs:
               - 'anta/**'
               - 'asynceapi/**'
               - 'tests/**'
-              - 'tox.toml'
-              - '.github/workflows/code-testing.yml'
               # detect dependency changes
               - 'pyproject.toml'
               - 'uv.lock'
