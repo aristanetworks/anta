@@ -126,9 +126,9 @@ jobs:
       - name: "Run pytest via tox for ${{ matrix.python }}"
         run: tox run -e "${{ matrix.tox-env }}"
       - name: Upload coverage from pytest
-        # Coverage only runs as part of 3.11.
+        # Codecov consumes coverage from 3.11 outside the merge queue.
         if: |
-          matrix.python == '3.11'
+          matrix.python == '3.11' && github.event_name != 'merge_group'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pytest-coverage
