@@ -1,0 +1,9 @@
+# Arista Network Test Automation - ANTA
+
+> Versioned documentation indexes for ANTA network validation.
+
+Choose the documentation version matching your installed ANTA package. The main index describes unreleased development. Each version index links to rendered Markdown pages.
+
+## Documentation versions
+
+- [Development (main)](<https://anta.arista.com/main/llms.txt>)
