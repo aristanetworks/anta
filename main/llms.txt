@@ -1,0 +1,115 @@
+# Arista Network Test Automation - ANTA
+
+> Validate Arista EOS networks with ANTA's Python framework, CLI, and automated test catalog.
+
+ANTA is a Python framework and CLI for automating Arista EOS network validation.
+These pages cover installation, inventories and test catalogs, CLI workflows,
+built-in tests, security advisories, and the Python API. Use documentation from
+the same version as the installed ANTA package.
+
+## Start Here
+
+- [Home](<index.md>)
+- [Getting Started](<getting-started/index.md>)
+- [Installation](<requirements-and-installation/index.md>)
+- [Inventory and Test catalog](<usage-inventory-catalog/index.md>)
+- [Troubleshooting ANTA](<troubleshooting/index.md>)
+- [FAQ](<faq/index.md>)
+
+## CLI
+
+- [Overview](<cli/overview/index.md>)
+- [NRFU](<cli/nrfu/index.md>): Run network validation tests and generate reports.
+- [Execute commands](<cli/exec/index.md>)
+- [Inventory from CVP](<cli/inv-from-cvp/index.md>)
+- [Inventory from Ansible](<cli/inv-from-ansible/index.md>)
+- [Get Inventory Information](<cli/get-inventory-information/index.md>)
+- [Get Tests Information](<cli/get-tests/index.md>)
+- [Check commands](<cli/check/index.md>)
+- [Debug commands](<cli/debug/index.md>)
+- [Tag Management](<cli/tag-management/index.md>)
+
+## Reports
+
+- [Overview](<reports/index.md>)
+- [ANTA Test Reports](<reports/anta/index.md>)
+
+## Built-in Tests
+
+- [Overview](<api/tests/index.md>): Browse the built-in test modules and their catalog names.
+- [AAA](<api/tests/aaa/index.md>): Authentication, authorization, and accounting checks.
+- [Adaptive Virtual Topology](<api/tests/avt/index.md>): Adaptive Virtual Topology checks.
+- [BFD](<api/tests/bfd/index.md>): Bidirectional Forwarding Detection checks.
+- [Configuration](<api/tests/configuration/index.md>): Device configuration checks.
+- [Connectivity](<api/tests/connectivity/index.md>): Network connectivity checks.
+- [CVX](<api/tests/cvx/index.md>): CloudVision eXchange checks.
+- [EVPN](<api/tests/evpn/index.md>): Ethernet VPN checks.
+- [Field Notices](<api/tests/field_notices/index.md>): Checks for conditions described in Arista field notices.
+- [Flow Tracking](<api/tests/flow_tracking/index.md>): Flow tracking checks.
+- [GreenT](<api/tests/greent/index.md>): GreenT postcard telemetry policy and counter checks.
+- [Hardware](<api/tests/hardware/index.md>): Hardware and environmental checks.
+- [Interfaces](<api/tests/interfaces/index.md>): Network interface checks.
+- [LANZ](<api/tests/lanz/index.md>): LANZ (Latency Analyzer) enablement checks.
+- [Logging](<api/tests/logging/index.md>): Device logging checks.
+- [MLAG](<api/tests/mlag/index.md>): Multi-chassis Link Aggregation checks.
+- [Multicast](<api/tests/multicast/index.md>): Multicast and IGMP checks.
+- [Profiles](<api/tests/profiles/index.md>): ASIC profile checks.
+- [PTP](<api/tests/ptp/index.md>): Precision Time Protocol checks.
+- [Router Path Selection](<api/tests/path_selection/index.md>): Router path-selection checks.
+- [Generic](<api/tests/routing.generic/index.md>): Generic IP routing checks.
+- [BGP](<api/tests/routing.bgp/index.md>): Border Gateway Protocol checks.
+- [OSPF](<api/tests/routing.ospf/index.md>): Open Shortest Path First checks.
+- [ISIS](<api/tests/routing.isis/index.md>): IS-IS routing checks.
+- [Security](<api/tests/security/index.md>): Device security configuration checks.
+- [Services](<api/tests/services/index.md>): Device service checks.
+- [SNMP](<api/tests/snmp/index.md>): Simple Network Management Protocol checks.
+- [STP](<api/tests/stp/index.md>): Spanning Tree Protocol checks.
+- [STUN](<api/tests/stun/index.md>): Session Traversal Utilities for NAT checks.
+- [Software](<api/tests/software/index.md>): EOS software checks.
+- [System](<api/tests/system/index.md>): System feature and protocol checks.
+- [VXLAN](<api/tests/vxlan/index.md>): Virtual Extensible LAN checks.
+- [VLAN](<api/tests/vlan/index.md>): Virtual LAN checks.
+
+## Security Advisories
+
+- [Usage](<security-advisory/usage/index.md>)
+- [Report formats and results](<security-advisory/reports/index.md>)
+- [Overview](<security-advisory/tests-overview/index.md>)
+- [Tests](<security-advisory/tests/index.md>)
+- [Test in the lab](<security-advisory/lab/index.md>)
+
+## Advisory Design Decisions
+
+- [Advisory assessment states](<security-advisory/decisions/0001 - Advisory assessment states/index.md>): Definitions and result mappings for advisory assessment states.
+- [Agent tracing as an exposure condition](<security-advisory/decisions/0002 - Agent tracing as an exposure condition/index.md>): How runtime tracing affects advisory assessment.
+- [Keep affected release trains unbounded without a published fix](<security-advisory/decisions/0003 - Advisory software version boundaries/index.md>): Software version boundaries when an advisory has no published fix.
+- [Preserve decisive evidence when aggregating scoped observations](<security-advisory/decisions/0004-scoped-observation-aggregation/index.md>): Rules for aggregating evidence across scoped observations.
+
+## Advanced Usage
+
+- [ANTA as a Python Library](<advanced_usages/as-python-lib/index.md>)
+- [Caching in ANTA](<advanced_usages/caching/index.md>)
+- [Developing ANTA tests](<advanced_usages/custom-tests/index.md>)
+- [Environment Variables](<advanced_usages/env-vars/index.md>)
+
+## API Reference
+
+- [Class Diagram](<api/class-diagram/index.md>)
+- [Device](<api/device/index.md>)
+- [Inventory](<api/inventory/index.md>)
+- [Catalog](<api/catalog/index.md>)
+- [Commands](<api/commands/index.md>)
+- [AntaTest](<api/tests/anta_test/index.md>): AntaTest base class, inputs, and test execution API.
+- [Input Types](<api/tests/types/index.md>): Reusable input types for test catalogs and custom tests.
+- [Tests Documentation](<api/tests-documentation/index.md>)
+- [Result](<api/result/index.md>)
+- [CSV](<api/reporter/csv/index.md>)
+- [Jinja](<api/reporter/jinja/index.md>)
+- [Markdown](<api/reporter/markdown/index.md>)
+- [Table](<api/reporter/table/index.md>)
+- [Runner](<api/runner/index.md>)
+- [Settings](<api/settings/index.md>)
+
+## Contributing
+
+- [Contributions](<contribution/index.md>)

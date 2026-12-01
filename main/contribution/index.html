@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Arista Network Test Automation">
+        <meta name="description" content="Validate Arista EOS networks with ANTA&#x27;s Python framework, CLI, and automated test catalog.">
       
       
         <meta name="author" content="Khelil Sator">
@@ -17,6 +17,11 @@
         <link rel="canonical" href="https://anta.arista.com/stable/contribution/">
       
       
+      
+        <link rel="describedby" href="../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./index.md">
+        
       
       
         <link rel="prev" href="../troubleshooting/">
@@ -3237,6 +3242,20 @@
   </li>
           
           
+          
+            <!-- Courtesy of https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+    <a href="#documentation-exports-for-llms" class="md-nav__link">
+      <span class="md-ellipsis">
+        Documentation exports for LLMs
+      </span>
+    </a>
+
+    <!-- Table of contents list -->
+    
+  </li>
+          
+          
         </ul>
       </nav>
     
@@ -3547,6 +3566,20 @@
     <a href="#checking-links" class="md-nav__link">
       <span class="md-ellipsis">
         Checking links
+      </span>
+    </a>
+
+    <!-- Table of contents list -->
+    
+  </li>
+          
+          
+          
+            <!-- Courtesy of https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+    <a href="#documentation-exports-for-llms" class="md-nav__link">
+      <span class="md-ellipsis">
+        Documentation exports for LLMs
       </span>
     </a>
 
@@ -3969,6 +4002,10 @@ git<span class="w"> </span>diff<span class="w"> </span>--exit-code<span class="w
 <p>Writing documentation is crucial but managing links can be cumbersome. To be sure there are no dead links, you can use <a href="https://github.com/raviqqe/muffet"><code>muffet</code></a> with the following command:</p>
 <div class="highlight"><pre><span></span><code>muffet<span class="w"> </span>-c<span class="w"> </span><span class="m">2</span><span class="w"> </span>--color<span class="o">=</span>always<span class="w"> </span>http://127.0.0.1:8000<span class="w"> </span>-e<span class="w"> </span>fonts.gstatic.com<span class="w"> </span>-b<span class="w"> </span><span class="m">8192</span>
 </code></pre></div>
+<h4 id="documentation-exports-for-llms">Documentation exports for LLMs<a class="headerlink" href="#documentation-exports-for-llms" title="Permanent link">&para;</a></h4>
+<p>Documentation builds publish a version-specific <code>llms.txt</code> index (for example, <code>/main/llms.txt</code>) linking to rendered Markdown, including expanded snippets and generated API documentation. The site-root <code>/llms.txt</code> lists only versions with exports; older releases appear after their documentation is rebuilt with exports enabled. Use an export matching your installed ANTA version when available.</p>
+<p>When adding a page, include it in the appropriate section under <code>project.plugins.llmstxt</code> in <code>zensical.toml</code>. Patterns match nested directories; avoid selecting a page in multiple sections. Add a short description when its title needs context.</p>
+<p>After <code>zensical build --clean --strict</code>, run <code>python docs/scripts/check_llms_exports.py</code>; CI enforces export coverage and uniqueness. Inspect the affected Markdown for intact text, API labels, links, and examples. Current exporter limitations and workarounds are recorded in the <a href="https://github.com/aristanetworks/anta/blob/main/.github/zensical-migration.md">Zensical migration tracker</a>.</p>
 <h3 id="continuous-integration">Continuous Integration<a class="headerlink" href="#continuous-integration" title="Permanent link">&para;</a></h3>
 <p>GitHub actions is used to test git pushes and pull requests. The workflows are defined in this <a href="https://github.com/aristanetworks/anta/tree/main/.github/workflows">directory</a>. The results can be viewed <a href="https://github.com/aristanetworks/anta/actions">here</a>.</p>
 
@@ -4006,7 +4043,7 @@ git<span class="w"> </span>diff<span class="w"> </span>--exit-code<span class="w
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    November 19, 2026
+    December 1, 2026
   </span>
 
     
