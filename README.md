@@ -87,6 +87,8 @@ pip install anta[cli]
 
 The documentation is published on the [ANTA package website](https://anta.arista.com).
 
+Rendered Markdown for LLMs is available through the [`llms.txt` index](https://anta.arista.com/llms.txt), which lists versions with exports. Choose the version matching your installed ANTA package when available.
+
 ## Contribution guide
 
 Contributions are welcome. Please refer to the [contribution guide](https://anta.arista.com/stable/contribution/).
