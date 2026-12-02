@@ -610,7 +610,7 @@ class VerifyIPv4RoutePresencePerVRF(AntaTest):
 
 
 class VerifyRouteMapSanity(AntaTest):
-    """Verifies there are no route-maps config-sanity inconsistencies.
+    """Verifies there are no route-map config-sanity inconsistencies.
 
     Expected Results
     ----------------
@@ -627,7 +627,7 @@ class VerifyRouteMapSanity(AntaTest):
     """
 
     categories: ClassVar[list[str]] = ["routing"]
-    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command="show route-map config-sanity")]
+    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command="show route-map config-sanity", revision=5)]
     _atomic_support: ClassVar[bool] = True
 
     _REFERENCE_TYPES: ClassVar[dict[str, str]] = {
@@ -636,6 +636,7 @@ class VerifyRouteMapSanity(AntaTest):
         "prefixList": "Prefix-list",
         "ipv6PrefixList": "IPv6 prefix-list",
         "ipAddrDynamicPrefixList": "Dynamic prefix-list",
+        "ipv6AddrDynamicPrefixListr": "IPv6 dynamic prefix-list",
         "routerIdPrefixList": "Router-ID prefix-list",
         "routeTagSet": "Tag set",
         "aggregateAttributes": "Aggregate-attributes route-map",
@@ -643,6 +644,10 @@ class VerifyRouteMapSanity(AntaTest):
         "largeCommunity": "Large community",
         "extCommunity": "Extended community",
         "communityAddOrReplace": "Community",
+        "communityDelete": "Community-list (delete)",
+        "communityFilter": "Community-list (filter)",
+        "extCommunityFilter": "Extended community-list (filter)",
+        "largeCommunityFilter": "Large community-list (filter)",
         "name": "Sub-route-map",
     }
 
@@ -660,23 +665,27 @@ class VerifyRouteMapSanity(AntaTest):
                 "prefixList",
                 "ipv6PrefixList",
                 "ipAddrDynamicPrefixList",
+                "ipv6AddrDynamicPrefixListr",
                 "routerIdPrefixList",
                 "routeTagSet",
             )
             if (reference := match_rules.get(rule))
         ]
         if reference := match_rules.get("aggregation", {}).get("aggregateAttributes"):
-            messages.append(f"Aggregate-attributes route-map {reference} is undefined")
+            messages.append(f"{self._REFERENCE_TYPES['aggregateAttributes']} {reference} is undefined")
         return messages
 
-    def _get_undefined_reference_messages(self, entry: dict[str, Any]) -> list[str]:
-        """Return failure messages for undefined objects and continue targets in a sequence."""
+    def _get_reference_messages(self, entry: dict[str, Any]) -> list[str]:
+        """Return failure messages for undefined references, ignored set entries, and continue targets."""
         messages: list[str] = []
         for rule_group in ("matchRules", "setRules", "subRouteMap"):
             for rule, debug_info in entry.get(rule_group, {}).get("debugInfo", {}).items():
+                clause = {"matchRules": "Match ", "setRules": "Set "}.get(rule_group, "")
+                reference_type = f"{clause}{self._REFERENCE_TYPES.get(rule, rule)}"
                 if "undefined" in debug_info:
-                    reference_type = self._REFERENCE_TYPES.get(rule, rule)
                     messages.append(f"{reference_type} {debug_info['undefined']} is undefined")
+                if rule_group == "setRules" and "ignored" in debug_info:
+                    messages.append(f"{reference_type} {debug_info['ignored']} is ignored")
         messages.extend(self._get_match_reference_messages(entry.get("matchRules", {})))
         if entry.get("continueClause"):
             target = entry.get("continueSeqno", "next sequence")
@@ -695,5 +704,5 @@ class VerifyRouteMapSanity(AntaTest):
         for name, route_map in route_maps.items():
             result = self.result.add(description=f"Route-Map: {name}", status=AntaTestStatus.SUCCESS)
             for sequence, entry in route_map.get("entries", {}).items():
-                for message in self._get_undefined_reference_messages(entry):
+                for message in self._get_reference_messages(entry):
                     result.is_failure(f"Sequence: {sequence} - {message}")

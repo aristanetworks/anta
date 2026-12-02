@@ -1173,18 +1173,18 @@ DATA: AntaUnitTestData = {
         "expected": {
             "result": AntaTestStatus.FAILURE,
             "messages": [
-                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Community CL-BGP-EXPORT is undefined",
-                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Community CL-BGP-EXPORT-SET is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Match Community CL-BGP-EXPORT is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Set Community CL-BGP-EXPORT-SET is undefined",
                 "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Prefix-list PL-IPV4-EXPORT is undefined",
-                "Route-Map: RM-BGP-IMPORT - Sequence: 10 - Community CL-BGP-IMPORT is undefined",
+                "Route-Map: RM-BGP-IMPORT - Sequence: 10 - Match Community CL-BGP-IMPORT is undefined",
             ],
             "atomic_results": [
                 {
                     "description": "Route-Map: RM-BGP-EXPORT",
                     "result": AntaTestStatus.FAILURE,
                     "messages": [
-                        "Sequence: 10 - Community CL-BGP-EXPORT is undefined",
-                        "Sequence: 10 - Community CL-BGP-EXPORT-SET is undefined",
+                        "Sequence: 10 - Match Community CL-BGP-EXPORT is undefined",
+                        "Sequence: 10 - Set Community CL-BGP-EXPORT-SET is undefined",
                         "Sequence: 10 - Prefix-list PL-IPV4-EXPORT is undefined",
                     ],
                 },
@@ -1192,7 +1192,7 @@ DATA: AntaUnitTestData = {
                     "description": "Route-Map: RM-BGP-IMPORT",
                     "result": AntaTestStatus.FAILURE,
                     "messages": [
-                        "Sequence: 10 - Community CL-BGP-IMPORT is undefined",
+                        "Sequence: 10 - Match Community CL-BGP-IMPORT is undefined",
                     ],
                 },
             ],
@@ -1250,6 +1250,7 @@ DATA: AntaUnitTestData = {
                                     "routeTagSet": "TAG-SET-BGP-EXPORT",
                                     "ipv6PrefixList": "PL-IPV6-EXPORT",
                                     "routerIdPrefixList": "PL-ROUTER-ID",
+                                    "ipv6AddrDynamicPrefixListr": "DPL-IPV6-EXPORT",
                                     "debugInfo": {
                                         "community": {"undefined": "CL-BGP-EXPORT"},
                                         "largeCommunity": {"undefined": "LCL-BGP-EXPORT"},
@@ -1262,9 +1263,12 @@ DATA: AntaUnitTestData = {
                                     "debugInfo": {"name": {"undefined": "RM-BGP-EXPORT-CHILD"}},
                                 },
                                 "setRules": {
-                                    "communityAddOrReplace": {"operationType": "default", "communityLists": ["CL-BGP-EXPORT"]},
+                                    "communityAddOrReplace": {"operationType": "default", "communityLists": ["CL-BGP-EXPORT", "CL-BGP-EXPORT-REGEXP"]},
                                     "extCommunity": {"operationType": "default", "communityLists": ["ECL-BGP-EXPORT"]},
-                                    "debugInfo": {"communityAddOrReplace": {"undefined": "CL-BGP-EXPORT"}, "extCommunity": {"undefined": "ECL-BGP-EXPORT"}},
+                                    "debugInfo": {
+                                        "communityAddOrReplace": {"undefined": "CL-BGP-EXPORT", "ignored": "CL-BGP-EXPORT-REGEXP"},
+                                        "extCommunity": {"undefined": "ECL-BGP-EXPORT"},
+                                    },
                                 },
                                 "continueClause": True,
                                 "continueSeqno": 9999,
@@ -1278,22 +1282,34 @@ DATA: AntaUnitTestData = {
                                 "description": [],
                             },
                         }
-                    }
+                    },
+                    "RM-BGP-IMPORT": {
+                        "entries": {
+                            "10": {
+                                "filterType": "permit",
+                                "matchRules": {"community": "CL-BGP-IMPORT", "debugInfo": {"community": {"undefined": "CL-BGP-IMPORT"}}},
+                                "setRules": {"debugInfo": {}},
+                                "description": [],
+                            },
+                        },
+                    },
                 }
             }
         ],
         "expected": {
             "result": AntaTestStatus.FAILURE,
             "messages": [
-                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Community CL-BGP-EXPORT is undefined",
-                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Large community LCL-BGP-EXPORT is undefined",
-                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Extended community ECL-BGP-EXPORT is undefined",
-                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Community CL-BGP-EXPORT is undefined",
-                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Extended community ECL-BGP-EXPORT is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Match Community CL-BGP-EXPORT is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Match Large community LCL-BGP-EXPORT is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Match Extended community ECL-BGP-EXPORT is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Set Community CL-BGP-EXPORT is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Set Community CL-BGP-EXPORT-REGEXP is ignored",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Set Extended community ECL-BGP-EXPORT is undefined",
                 "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Sub-route-map RM-BGP-EXPORT-CHILD is undefined",
                 "Route-Map: RM-BGP-EXPORT - Sequence: 10 - AccessList ACL-BGP-EXPORT is undefined",
                 "Route-Map: RM-BGP-EXPORT - Sequence: 10 - AS-path list AS-PATH-BGP-EXPORT is undefined",
                 "Route-Map: RM-BGP-EXPORT - Sequence: 10 - IPv6 prefix-list PL-IPV6-EXPORT is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - IPv6 dynamic prefix-list DPL-IPV6-EXPORT is undefined",
                 "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Router-ID prefix-list PL-ROUTER-ID is undefined",
                 "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Tag set TAG-SET-BGP-EXPORT is undefined",
                 "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Aggregate-attributes route-map RM-BGP-AGGREGATE-ATTRIBUTES is undefined",
@@ -1301,21 +1317,24 @@ DATA: AntaUnitTestData = {
                 "Route-Map: RM-BGP-EXPORT - Sequence: 20 - Prefix-list PL-IPV4-EXPORT is undefined",
                 "Route-Map: RM-BGP-EXPORT - Sequence: 20 - Dynamic prefix-list DPL-IPV4-EXPORT is undefined",
                 "Route-Map: RM-BGP-EXPORT - Sequence: 20 - continue target next sequence is undefined",
+                "Route-Map: RM-BGP-IMPORT - Sequence: 10 - Match Community CL-BGP-IMPORT is undefined",
             ],
             "atomic_results": [
                 {
                     "description": "Route-Map: RM-BGP-EXPORT",
                     "result": AntaTestStatus.FAILURE,
                     "messages": [
-                        "Sequence: 10 - Community CL-BGP-EXPORT is undefined",
-                        "Sequence: 10 - Large community LCL-BGP-EXPORT is undefined",
-                        "Sequence: 10 - Extended community ECL-BGP-EXPORT is undefined",
-                        "Sequence: 10 - Community CL-BGP-EXPORT is undefined",
-                        "Sequence: 10 - Extended community ECL-BGP-EXPORT is undefined",
+                        "Sequence: 10 - Match Community CL-BGP-EXPORT is undefined",
+                        "Sequence: 10 - Match Large community LCL-BGP-EXPORT is undefined",
+                        "Sequence: 10 - Match Extended community ECL-BGP-EXPORT is undefined",
+                        "Sequence: 10 - Set Community CL-BGP-EXPORT is undefined",
+                        "Sequence: 10 - Set Community CL-BGP-EXPORT-REGEXP is ignored",
+                        "Sequence: 10 - Set Extended community ECL-BGP-EXPORT is undefined",
                         "Sequence: 10 - Sub-route-map RM-BGP-EXPORT-CHILD is undefined",
                         "Sequence: 10 - AccessList ACL-BGP-EXPORT is undefined",
                         "Sequence: 10 - AS-path list AS-PATH-BGP-EXPORT is undefined",
                         "Sequence: 10 - IPv6 prefix-list PL-IPV6-EXPORT is undefined",
+                        "Sequence: 10 - IPv6 dynamic prefix-list DPL-IPV6-EXPORT is undefined",
                         "Sequence: 10 - Router-ID prefix-list PL-ROUTER-ID is undefined",
                         "Sequence: 10 - Tag set TAG-SET-BGP-EXPORT is undefined",
                         "Sequence: 10 - Aggregate-attributes route-map RM-BGP-AGGREGATE-ATTRIBUTES is undefined",
@@ -1323,6 +1342,161 @@ DATA: AntaUnitTestData = {
                         "Sequence: 20 - Prefix-list PL-IPV4-EXPORT is undefined",
                         "Sequence: 20 - Dynamic prefix-list DPL-IPV4-EXPORT is undefined",
                         "Sequence: 20 - continue target next sequence is undefined",
+                    ],
+                },
+                {
+                    "description": "Route-Map: RM-BGP-IMPORT",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": ["Sequence: 10 - Match Community CL-BGP-IMPORT is undefined"],
+                },
+            ],
+        },
+    },
+    (VerifyRouteMapSanity, "failure-ipv6-dynamic-prefix-list"): {
+        "eos_data": [
+            {
+                "routeMaps": {
+                    "RM-BGP-EXPORT": {
+                        "entries": {
+                            "10": {
+                                "filterType": "permit",
+                                "matchRules": {"ipv6AddrDynamicPrefixListr": "DPL-IPV6-EXPORT", "debugInfo": {}},
+                                "setRules": {"debugInfo": {}},
+                                "description": [],
+                            },
+                        },
+                    },
+                },
+            },
+        ],
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Route-Map: RM-BGP-EXPORT - Sequence: 10 - IPv6 dynamic prefix-list DPL-IPV6-EXPORT is undefined"],
+            "atomic_results": [
+                {
+                    "description": "Route-Map: RM-BGP-EXPORT",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": ["Sequence: 10 - IPv6 dynamic prefix-list DPL-IPV6-EXPORT is undefined"],
+                },
+            ],
+        },
+    },
+    (VerifyRouteMapSanity, "failure-ignored-set-community"): {
+        "eos_data": [
+            {
+                "routeMaps": {
+                    "RM-BGP-EXPORT": {
+                        "entries": {
+                            "10": {
+                                "filterType": "permit",
+                                "matchRules": {"debugInfo": {}},
+                                "setRules": {
+                                    "communityAddOrReplace": {"operationType": "default", "communityLists": ["CL-BGP-EXPORT-REGEXP"]},
+                                    "debugInfo": {"communityAddOrReplace": {"ignored": "CL-BGP-EXPORT-REGEXP"}},
+                                },
+                                "description": [],
+                            },
+                        },
+                    },
+                },
+            },
+        ],
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Route-Map: RM-BGP-EXPORT - Sequence: 10 - Set Community CL-BGP-EXPORT-REGEXP is ignored"],
+            "atomic_results": [
+                {
+                    "description": "Route-Map: RM-BGP-EXPORT",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": ["Sequence: 10 - Set Community CL-BGP-EXPORT-REGEXP is ignored"],
+                },
+            ],
+        },
+    },
+    (VerifyRouteMapSanity, "failure-undefined-and-ignored-set-community"): {
+        "eos_data": [
+            {
+                "routeMaps": {
+                    "RM-BGP-EXPORT": {
+                        "entries": {
+                            "10": {
+                                "filterType": "permit",
+                                "matchRules": {"debugInfo": {}},
+                                "setRules": {
+                                    "communityAddOrReplace": {
+                                        "operationType": "default",
+                                        "communityLists": ["CL-BGP-EXPORT", "CL-BGP-EXPORT-REGEXP"],
+                                    },
+                                    "debugInfo": {
+                                        "communityAddOrReplace": {"undefined": "CL-BGP-EXPORT", "ignored": "CL-BGP-EXPORT-REGEXP"},
+                                    },
+                                },
+                                "description": [],
+                            },
+                        },
+                    },
+                },
+            },
+        ],
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": [
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Set Community CL-BGP-EXPORT is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Set Community CL-BGP-EXPORT-REGEXP is ignored",
+            ],
+            "atomic_results": [
+                {
+                    "description": "Route-Map: RM-BGP-EXPORT",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": [
+                        "Sequence: 10 - Set Community CL-BGP-EXPORT is undefined",
+                        "Sequence: 10 - Set Community CL-BGP-EXPORT-REGEXP is ignored",
+                    ],
+                },
+            ],
+        },
+    },
+    (VerifyRouteMapSanity, "failure-set-community-delete-and-filter"): {
+        "eos_data": [
+            {
+                "routeMaps": {
+                    "RM-BGP-EXPORT": {
+                        "entries": {
+                            "10": {
+                                "filterType": "permit",
+                                "matchRules": {"debugInfo": {}},
+                                "setRules": {
+                                    "debugInfo": {
+                                        "communityDelete": {"undefined": "CL-BGP-DELETE"},
+                                        "communityFilter": {"undefined": "CL-BGP-FILTER"},
+                                        "extCommunityFilter": {"undefined": "ECL-BGP-FILTER"},
+                                        "largeCommunityFilter": {"undefined": "LCL-BGP-FILTER"},
+                                    },
+                                },
+                                "description": [],
+                            },
+                        },
+                    },
+                },
+            },
+        ],
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": [
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Set Community-list (delete) CL-BGP-DELETE is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Set Community-list (filter) CL-BGP-FILTER is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Set Extended community-list (filter) ECL-BGP-FILTER is undefined",
+                "Route-Map: RM-BGP-EXPORT - Sequence: 10 - Set Large community-list (filter) LCL-BGP-FILTER is undefined",
+            ],
+            "atomic_results": [
+                {
+                    "description": "Route-Map: RM-BGP-EXPORT",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": [
+                        "Sequence: 10 - Set Community-list (delete) CL-BGP-DELETE is undefined",
+                        "Sequence: 10 - Set Community-list (filter) CL-BGP-FILTER is undefined",
+                        "Sequence: 10 - Set Extended community-list (filter) ECL-BGP-FILTER is undefined",
+                        "Sequence: 10 - Set Large community-list (filter) LCL-BGP-FILTER is undefined",
                     ],
                 },
             ],
