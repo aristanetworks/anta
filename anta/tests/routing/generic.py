@@ -698,7 +698,7 @@ class VerifyRouteMapSanity(AntaTest):
         command_output = self.instance_commands[0].json_output
         route_maps = command_output.get("routeMaps", {})
         if not route_maps:
-            self.result.is_success("Route-map configuration sanity check passed")
+            self.result.is_success()
             return
 
         for name, route_map in route_maps.items():
