@@ -5,11 +5,48 @@ on:
     branches:
       - main
   pull_request:
+  merge_group:
+    types: [checks_requested]
+
+concurrency:
+  # Cancel superseded PR runs; keep pushes and merge groups independent.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  required-checks:
+    # Required in branch protection. Keep this name stable.
+    name: required-checks
+    needs:
+      - file-changes
+      - test-locked-dependencies
+      - test-python
+      - test-python-windows
+      - test-documentation
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required job results
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+          EVENT_NAME: ${{ github.event_name }}
+          CODE_CHANGED: ${{ needs.file-changes.outputs.code }}
+          WINDOWS_CHANGED: ${{ needs.file-changes.outputs.windows }}
+        run: |
+          echo "$NEEDS_JSON" | jq 'map_values(.result)'
+          if ! echo "$NEEDS_JSON" | jq -e --arg event "$EVENT_NAME" --arg code "$CODE_CHANGED" --arg windows "$WINDOWS_CHANGED" '
+            to_entries | all(
+              .value.result == "success" or
+              (.key == "test-python-windows" and .value.result == "skipped" and
+               $event != "merge_group" and $code == "false" and $windows == "false")
+            )'; then
+            echo "::error::Required CI jobs failed, were cancelled, or were unexpectedly skipped. See job results above."
+            exit 1
+          fi
+
   file-changes:
     runs-on: ubuntu-latest
     outputs:
@@ -26,6 +63,7 @@ jobs:
           filters: |
             code:
               - 'anta/**'
+              - 'asynceapi/**'
               - 'tests/**'
               # detect dependency changes
               - 'pyproject.toml'
@@ -49,7 +87,7 @@ jobs:
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.13.9"
+          version: "0.13.10"
           python-version: "3.11"
       - name: Check lock freshness
         run: uv lock --check
@@ -86,9 +124,9 @@ jobs:
       - name: "Run pytest via tox for ${{ matrix.python }}"
         run: tox run -e "${{ matrix.tox-env }}"
       - name: Upload coverage from pytest
-        # Coverage only runs as part of 3.11.
+        # Codecov consumes coverage from 3.11 outside the merge queue.
         if: |
-          matrix.python == '3.11'
+          matrix.python == '3.11' && github.event_name != 'merge_group'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pytest-coverage
@@ -97,7 +135,7 @@ jobs:
     name: Pytest on Windows
     runs-on: windows-2022
     needs: [file-changes]
-    if: needs.file-changes.outputs.code == 'true' || needs.file-changes.outputs.windows == 'true'
+    if: github.event_name == 'merge_group' || needs.file-changes.outputs.code == 'true' || needs.file-changes.outputs.windows == 'true'
     env:
       # Required to prevent asyncssh to fail.
       USERNAME: WindowsUser
@@ -130,10 +168,12 @@ jobs:
         run: pip install -e ".[cli]" --group doc
       - name: "Build Zensical documentation offline"
         run: zensical build --strict
+      - name: Check LLM documentation export coverage
+        run: python docs/scripts/check_llms_exports.py
   benchmarks:
     name: Benchmark ANTA
     needs: [file-changes, test-python]
-    if: (needs.file-changes.outputs.code == 'true' || needs.file-changes.outputs.benchmarks == 'true') && github.repository == 'aristanetworks/anta'
+    if: github.event_name != 'merge_group' && (needs.file-changes.outputs.code == 'true' || needs.file-changes.outputs.benchmarks == 'true') && github.repository == 'aristanetworks/anta'
     permissions:
       contents: read
       id-token: write
@@ -141,7 +181,7 @@ jobs:
   codecov:
     name: Upload coverage to codecov
     needs: [test-python]
-    if: github.repository == 'aristanetworks/anta'
+    if: github.event_name != 'merge_group' && github.repository == 'aristanetworks/anta'
     permissions:
       contents: read
       id-token: write
