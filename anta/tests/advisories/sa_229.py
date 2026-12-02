@@ -11,23 +11,18 @@ from typing import ClassVar
 from anta._advisory.base import _PREVIEW_WARNING, _AntaAdvisoryTest
 from anta._advisory.eos_versions import VersionRule
 from anta._advisory.facts.eos import EosVersionFact
-from anta._advisory.facts.management_queues import ManagementSingleQueueBootFact
-from anta._advisory.facts.models import Fact, FactProblemKind, FactsBase, FeatureState, UnavailableFact, fact_field, facts_dataclass
+from anta._advisory.facts.models import Fact, FactsBase, fact_field, facts_dataclass
 from anta._advisory.facts.platform import PlatformIdentityFact
 from anta._advisory.findings.assessment import assess_eos_scope, assess_platform_scope
 from anta._advisory.findings.models import (
     AffectedEosRelease,
     AffectedResult,
     ErrorResult,
-    InconclusiveResult,
     NotAffectedResult,
-    Unobservable,
-    UnobservableKind,
     VulnerabilityResult,
 )
 from anta._advisory.findings.projection import project_vulnerability_result
 from anta._advisory.models import _AdvisoryMetadata, _AdvisoryVulnerability, _AdvisoryVulnerabilitySeverity
-from anta._advisory.optional_commands import OptionalCommandsMixin
 from anta._advisory.remediation import FixedRelease, software_version_plan
 from anta._eos.platform import PlatformFamily
 from anta.decorators import preview_test_class
@@ -49,7 +44,10 @@ AFFECTED_PLATFORM_FAMILIES = frozenset(
         PlatformFamily.SERIES_7020_R,
         PlatformFamily.SERIES_7020_R4,
         PlatformFamily.SERIES_7130,
+        PlatformFamily.SERIES_7150,
+        PlatformFamily.SERIES_7160,
         PlatformFamily.SERIES_7170,
+        PlatformFamily.SERIES_7050_X2,
         PlatformFamily.SERIES_7050_X3,
         PlatformFamily.SERIES_7050_X4,
         PlatformFamily.SERIES_7060_X,
@@ -102,7 +100,6 @@ VULNERABILITY_ID = "CVE-2026-99288"
 def _assess_sa229(
     version: Fact[EosVersionFact],
     platform: Fact[PlatformIdentityFact],
-    boot: Fact[ManagementSingleQueueBootFact],
 ) -> VulnerabilityResult:
     """Assess EOS exposure without treating traffic or interface state as prerequisites."""
     eos_scope = assess_eos_scope(VULNERABILITY_ID, version, AFFECTED_VERSION_MATRIX)
@@ -111,26 +108,14 @@ def _assess_sa229(
     platform_scope = assess_platform_scope(VULNERABILITY_ID, platform, AFFECTED_PLATFORM_FAMILIES)
     if isinstance(platform_scope, NotAffectedResult):
         return platform_scope
-    if not isinstance(boot, UnavailableFact) and boot.value.state is FeatureState.UNSUPPORTED:
-        boot = ManagementSingleQueueBootFact.unavailable(FactProblemKind.UNSUPPORTED, boot.source)
     problems = (
         *(eos_scope.problems if isinstance(eos_scope, ErrorResult) else ()),
         *(platform_scope.problems if isinstance(platform_scope, ErrorResult) else ()),
-        *((boot,) if isinstance(boot, UnavailableFact) else ()),
     )
-    if isinstance(eos_scope, ErrorResult) or isinstance(platform_scope, ErrorResult) or isinstance(boot, UnavailableFact):
+    if isinstance(eos_scope, ErrorResult) or isinstance(platform_scope, ErrorResult):
         return ErrorResult(
             vulnerability_id=VULNERABILITY_ID,
             problems=problems,
-        )
-    if boot.value.state is FeatureState.ENABLED:
-        return InconclusiveResult(
-            vulnerability_id=VULNERABILITY_ID,
-            indications=(eos_scope, platform_scope, boot),
-            unresolved=(
-                Unobservable(UnobservableKind.DEVICE_STATE_NOT_EXPOSED, "effective receive-channel coverage within the supported non-Bash observation contract"),
-            ),
-            remediation=software_version_plan(FIXED_RELEASES, current_version=eos_scope.fact.value),
         )
     return AffectedResult(
         vulnerability_id=VULNERABILITY_ID,
@@ -141,15 +126,14 @@ def _assess_sa229(
 
 
 @preview_test_class(warning_message=_PREVIEW_WARNING)
-class SA229(OptionalCommandsMixin, _AntaAdvisoryTest):
+class SA229(_AntaAdvisoryTest):
     """Verify whether the device is impacted by Security Advisory 0229 (NoisyTCP).
 
     Expected Results
     ----------------
     * Not Affected: EOS or the platform is outside scope, including EOS before 4.21.3F and CloudEOS or AWE platforms.
-    * Affected: EOS and the platform are in scope, with no enabled advisory boot control recognized.
-    * Inconclusive: EOS and the platform are in scope and the advisory boot control is enabled, but its effective coverage is not verified.
-    * Error: Required EOS, platform, or event-handler observations cannot be collected or interpreted reliably.
+    * Affected: EOS and the platform are in scope, regardless of workaround application.
+    * Error: Required EOS or platform metadata cannot be determined reliably.
 
     Notes
     -----
@@ -157,19 +141,12 @@ class SA229(OptionalCommandsMixin, _AntaAdvisoryTest):
     idle services, down interfaces, TCP reachability, and absence of crash indicators do not establish safety.
     The test assesses exposure and does not detect exploitation. Non-EOS products covered by the advisory are outside its scope.
 
-    The only test-specific collected command is structured ``show event-handler``. The test never executes Bash, invokes ``ethtool``,
-    enumerates namespaces, or changes device configuration. This deliberately limited observation contract supports ANTA
-    accounts without shell access or permission to execute arbitrary Bash commands.
+    The 7150, 7160, and 7050X2 families are conservatively included as presumed omissions from the advisory's affected-platform list.
+    They remain subject to the affected EOS version range; their inclusion does not establish independently verified hardware impact.
 
-    An enabled on-boot handler is recognized by an exact match to the advisory's canonical action text, regardless of its name. That text is
-    compared as data and is never executed. Equivalent arbitrary Bash programs are not interpreted. A complete matching
-    handler can be recognized despite unrelated malformed handler records.
-
-    Presence of the boot control does not prove that its action succeeded or that every relevant interface currently uses
-    one receive channel. Effective queue state is outside this test's non-Bash observation contract, so a recognized enabled
-    control produces Inconclusive, not Mitigated. Inconclusive projects to ANTA Failure and requires operator verification.
-    A denied, unsupported, missing, or malformed required ``show event-handler`` observation produces Error; it is never
-    converted to Inconclusive. The test does not infer mitigation from action counters or transient interface state.
+    The event-handler workaround and effective receive-queue settings are not assessed. An in-scope device is reported as
+    Affected regardless of workaround application. This conservative coverage limit does not imply that the workaround is ineffective.
+    Assessment uses refreshed device metadata and collects no additional commands. Consult the advisory to apply and verify the workaround.
 
     Revision 1.2 publishes no fixed EOS releases or hotfix. Following the advisory software-version policy, affected trains from
     4.21 through 4.37 remain open-ended until fixed releases are published, while preserving the 4.21.3F introduction boundary.
@@ -187,11 +164,10 @@ class SA229(OptionalCommandsMixin, _AntaAdvisoryTest):
 
     @facts_dataclass
     class Facts(FactsBase):
-        """Software, platform, and read-only boot-control observations."""
+        """Software and platform metadata required to assess exposure."""
 
         version: Fact[EosVersionFact] = fact_field(EosVersionFact)
         platform: Fact[PlatformIdentityFact] = fact_field(PlatformIdentityFact)
-        boot: Fact[ManagementSingleQueueBootFact] = fact_field(ManagementSingleQueueBootFact)
 
     advisory: ClassVar[_AdvisoryMetadata] = ADVISORY
     description = "Verify whether the device is impacted by Security Advisory 0229."
@@ -201,6 +177,6 @@ class SA229(OptionalCommandsMixin, _AntaAdvisoryTest):
     def test(self) -> None:
         """Collect metadata facts, assess exposure, and project the single CVE result."""
         facts = self.Facts.collect(self)
-        finding = _assess_sa229(facts.version, facts.platform, facts.boot)
+        finding = _assess_sa229(facts.version, facts.platform)
         atomic = self.result.add(f"Verify {VULNERABILITY_ID}.", vulnerability_ids=(VULNERABILITY_ID,))
         project_vulnerability_result(atomic, finding)
