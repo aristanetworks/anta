@@ -1,11 +1,12 @@
 ---
-# See https://pre-commit.com for more information
+# Run with prek: https://prek.j178.dev/
+# Keep YAML so Renovate's pre-commit manager can update hooks and dependencies.
 # See https://pre-commit.com/hooks.html for more hooks
-files: ^(anta|docs|scripts|tests|asynceapi|tools|\.github)/
+# Include root documentation and configuration in hygiene and spelling checks.
+files: ^(anta|docs|scripts|tests|asynceapi|tools|\.github)/|^[^/]+$
 
 repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+  - repo: builtin
     hooks:
       - id: trailing-whitespace
         exclude: docs/.*.svg
@@ -61,6 +62,8 @@ repos:
         entry: codespell
         language: python
         types: [text]
+        # Generated dependency names and hashes are not prose.
+        exclude: ^uv\.lock$
         args: ["--ignore-words", ".codespellignore"]
 
   - repo: https://github.com/RobertCraigie/pyright-python
