@@ -2398,6 +2398,20 @@
   </li>
           
           
+          
+            <!-- Courtesy of https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+    <a href="#tuning-the-runner-for-a-large-fabric" class="md-nav__link">
+      <span class="md-ellipsis">
+        Tuning the runner for a large fabric
+      </span>
+    </a>
+
+    <!-- Table of contents list -->
+    
+  </li>
+          
+          
         </ul>
       </nav>
     
@@ -3198,6 +3212,20 @@
   </li>
           
           
+          
+            <!-- Courtesy of https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+    <a href="#tuning-the-runner-for-a-large-fabric" class="md-nav__link">
+      <span class="md-ellipsis">
+        Tuning the runner for a large fabric
+      </span>
+    </a>
+
+    <!-- Table of contents list -->
+    
+  </li>
+          
+          
         </ul>
       </nav>
     
@@ -3320,8 +3348,34 @@
 <td>AsyncEOSDevice</td>
 <td>OpenSSL cipher list used by HTTPS eAPI connections without explicit per-device <code>ssl_params</code>. Custom ciphers may reduce TLS security.</td>
 </tr>
+<tr>
+<td><code>ANTA_NOFILE</code></td>
+<td><code>16384</code></td>
+<td>ANTA runner</td>
+<td>Maximum number of open file descriptors for the ANTA process. The soft limit is set to the lower of this value and the system hard limit, so it is also lowered if the current soft limit is higher. Ignored on non-POSIX systems such as Windows.</td>
+</tr>
+<tr>
+<td><code>ANTA_MAX_CONCURRENCY</code></td>
+<td><code>50000</code></td>
+<td>ANTA runner</td>
+<td>Maximum number of tests that can run concurrently in the event loop. See the <a href="../../faq/">FAQ</a> for guidance on tuning this value.</td>
+</tr>
+<tr>
+<td><code>ANTA_DEBUG</code></td>
+<td><code>false</code></td>
+<td>ANTA</td>
+<td>Enables ANTA Debug Mode when set to <code>true</code>. It is read when ANTA is imported, so it applies to Python library usage as well as the CLI. It produces a lot of logs, see the <a href="../../troubleshooting/#anta_debug-environment-variable">troubleshooting documentation</a> before using it.</td>
+</tr>
 </tbody>
 </table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Most <code>anta</code> CLI options, such as the credentials, inventory and catalog, can also be set with an environment variable. They are listed in the <a href="../../cli/overview/#anta-environment-variables">CLI overview</a>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Avoid exporting <code>ANTA_PASSWORD</code> and <code>ANTA_ENABLE_PASSWORD</code> in shared shells or committing them to scripts. Prefer <code>--prompt</code> or a secrets manager when possible.</p>
+</div>
 <hr />
 <h3 id="example-usage">Example Usage<a class="headerlink" href="#example-usage" title="Permanent link">&para;</a></h3>
 <p>The examples below show common scenarios where environment variables can be used to adjust ANTA&rsquo;s behavior.</p>
@@ -3334,6 +3388,11 @@ anta<span class="w"> </span>nrfu<span class="w"> </span>table
 anta<span class="w"> </span>nrfu<span class="w"> </span>table
 </code></pre></div>
 <p><code>ANTA_SSL_CIPHERS</code> applies to every HTTPS inventory entry that does not define <code>ssl_params</code>. Prefer upgrading EOS or configuring an EOS server-side SSL profile instead of enabling legacy ciphers when possible.</p>
+<h4 id="tuning-the-runner-for-a-large-fabric">Tuning the runner for a large fabric<a class="headerlink" href="#tuning-the-runner-for-a-large-fabric" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">ANTA_NOFILE</span><span class="o">=</span><span class="m">32768</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">ANTA_MAX_CONCURRENCY</span><span class="o">=</span><span class="m">20000</span>
+anta<span class="w"> </span>nrfu<span class="w"> </span>table
+</code></pre></div>
 <hr />
 
   
@@ -3370,7 +3429,7 @@ anta<span class="w"> </span>nrfu<span class="w"> </span>table
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    September 10, 2026
+    December 3, 2026
   </span>
 
     

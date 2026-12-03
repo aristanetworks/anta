@@ -90,6 +90,8 @@ Below are the environment variables usable with the `anta nrfu` command:
 | ANTA\_NRFU\_IGNORE\_ERROR | Exit code will be 0 if no test failed or 4 if any test failed. | No | False |
 | ANTA\_NRFU\_DRY\_RUN | Run `anta nrfu` command but stop before running the tests. | No | False |
 | ANTA\_DISCONNECT\_INVENTORY | Disconnect inventory devices once the test run is complete. | No | True |
+| ANTA\_LOG\_LEVEL | The ANTA logging level: `CRITICAL`, `ERROR`, `WARNING`, `INFO` or `DEBUG`. | No | `INFO` |
+| ANTA\_LOG\_FILE | Send the logs to a file. | No | \- |
 
 > [!NOTE]
 >
