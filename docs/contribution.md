@@ -64,8 +64,6 @@ report -> Generate coverage report
 
 The committed `uv.lock` records exact versions of the root project's runtime dependencies, CLI extra, and dependency groups so GitHub Dependabot can detect known vulnerabilities in the resolved dependencies. Renovate refreshes the lock weekly, including transitive dependencies, and updates it alongside dependency declaration changes. Lock maintenance bypasses Renovate's release-age status check because it has no individual release timestamp; uv enforces the seven-day cutoff during resolution.
 
-The `doc` and `test` groups require Python 3.11.5 or newer when used with uv, allowing the lockfile to select patched Soup Sieve releases. The `dev` group inherits this requirement because it includes `test`. ANTA's runtime requirement remains Python 3.11 or newer. These group-specific Python requirements are uv settings; pip and tox do not enforce them.
-
 To reproduce the locked unit-test environment, install [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.9.25 or newer and run from the repository root:
 
 ```bash
