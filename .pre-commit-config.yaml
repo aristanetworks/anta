@@ -2,7 +2,7 @@
 # Run with prek: https://prek.j178.dev/
 # Keep YAML so Renovate's pre-commit manager can update hooks and dependencies.
 # See https://pre-commit.com/hooks.html for more hooks
-files: ^(anta|docs|scripts|tests|asynceapi|\.github)/
+files: ^(anta|docs|tests|asynceapi|\.github)/
 
 repos:
   - repo: builtin
