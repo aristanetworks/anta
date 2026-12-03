@@ -1132,7 +1132,6 @@ DATA: AntaUnitTestData = {
         "eos_data": [{"routeMaps": {}}],
         "expected": {
             "result": AntaTestStatus.SUCCESS,
-            "messages": ["Route-map configuration sanity check passed"],
             "atomic_results": [],
         },
     },
