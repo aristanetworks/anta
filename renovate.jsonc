@@ -6,7 +6,19 @@
   "dependencyDashboard": {
     "enabled": true
   },
-  "enabledManagers": ["pep621", "github-actions", "pre-commit"],
+  // prek runs the YAML configuration; the pre-commit manager maintains hook
+  // revisions and additional_dependencies. pep621 maintains prek itself.
+  "enabledManagers": ["pep621", "github-actions", "pre-commit", "custom.regex"],
+
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/container-scan\\.yml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+version: (?<currentValue>\\S+)"
+      ]
+    }
+  ],
 
   "pre-commit": {
     "enabled": true
@@ -59,10 +71,10 @@
       "enabled": false
     },
     {
-      "description": "Bump range shape for dependency groups.",
+      "description": "Preserve dependency-group minimums and widen supported ranges when needed. Exact pins continue to update.",
       "matchManagers": ["pep621"],
       "matchDepTypes": ["dependency-groups"],
-      "rangeStrategy": "bump"
+      "rangeStrategy": "widen"
     },
     // -------------------------------------------------------------------------
     // CI Tools (GitHub Actions & pre-commit)
@@ -70,10 +82,16 @@
     // Overrides: labels -> ["CI"]
     // -------------------------------------------------------------------------
     {
-      "description": "Pin GitHub Actions digests.",
+      "description": "Label GitHub Actions updates.",
       "matchManagers": ["github-actions"],
-      "labels": ["CI"],
-      "pinDigests": true
+      "labels": ["CI"]
+    },
+    {
+      "description": "Manage Python interpreter upgrades manually.",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["uses-with"],
+      "matchPackageNames": ["actions/python-versions"],
+      "enabled": false
     },
     {
       "description": "Handling hook rev autoupdates.",
@@ -105,14 +123,6 @@
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "Ruff",
       "groupSlug": "ruff"
-    },
-    {
-      "description": "Group Pylint updates across Python and pre-commit",
-      "matchManagers": ["pep621", "pre-commit"],
-      "matchPackageNames": ["pylint", "pycqa/pylint"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "Pylint",
-      "groupSlug": "pylint"
     },
     {
       "description": "Group codespell updates across Python and pre-commit",

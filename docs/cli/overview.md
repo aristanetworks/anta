@@ -79,6 +79,8 @@ Below are the environment variables usable with the `anta nrfu` command:
 | ANTA_NRFU_IGNORE_ERROR | Exit code will be 0 if no test failed or 4 if any test failed. | No | False |
 | ANTA_NRFU_DRY_RUN | Run `anta nrfu` command but stop before running the tests. | No | False |
 | ANTA_DISCONNECT_INVENTORY | Disconnect inventory devices once the test run is complete. | No | True |
+| ANTA_LOG_LEVEL | The ANTA logging level: `CRITICAL`, `ERROR`, `WARNING`, `INFO` or `DEBUG`. | No | `INFO` |
+| ANTA_LOG_FILE | Send the logs to a file. | No | - |
 
 !!! note
     Caching can be disabled with the global parameter `--disable-cache`. For more details about how caching is implemented in ANTA, please refer to [Caching in ANTA](../advanced_usages/caching.md).

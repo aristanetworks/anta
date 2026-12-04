@@ -1,11 +1,12 @@
 ---
-# See https://pre-commit.com for more information
+# Run with prek: https://prek.j178.dev/
+# Keep YAML so Renovate's pre-commit manager can update hooks and dependencies.
 # See https://pre-commit.com/hooks.html for more hooks
-files: ^(anta|docs|scripts|tests|asynceapi|tools|\.github)/
+# Include root documentation and configuration in hygiene and spelling checks.
+files: ^(anta|docs|scripts|tests|asynceapi|tools|\.github)/|^[^/]+$
 
 repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+  - repo: builtin
     hooks:
       - id: trailing-whitespace
         exclude: docs/.*.svg
@@ -45,37 +46,13 @@ repos:
           - "<!--|  ~|  -->"
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: c0f278f1254ccc8fb09676bcdb8d847e7db493e5  # frozen: v0.17.4
+    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
     hooks:
       - id: ruff
         name: Run Ruff linter
         args: [--fix]
       - id: ruff-format
         name: Run Ruff formatter
-
-  - repo: https://github.com/pycqa/pylint
-    rev: "e75de10c69103381c875601f638d4b977ff0fcaf"  # frozen: v4.1.3
-    hooks:
-      - id: pylint
-        name: Check code style with pylint
-        description: This hook runs pylint.
-        types: [python]
-        language: python
-        args:
-          - -rn # Only display messages
-          - -sn # Don't display the score
-          - --rcfile=pyproject.toml # Link to config file
-        additional_dependencies:
-          - anta[cli]
-          - types-PyYAML==6.0.12.20261103
-          - types-requests==2.33.0.20261030
-          - types-pyOpenSSL==24.1.0.20240722
-          - pylint_pydantic==0.4.1
-          - pytest==9.2.0
-          - pytest-codspeed!=4.1.0
-          - respx==0.23.1
-          - pydantic-settings==2.16.2
-          - zensical==0.1.1
 
   - repo: https://github.com/codespell-project/codespell
     rev: 57b21406f092110c18776e39b0bda50d37c945c8  # frozen: v2.4.3
@@ -85,6 +62,8 @@ repos:
         entry: codespell
         language: python
         types: [text]
+        # Generated dependency names and hashes are not prose.
+        exclude: ^uv\.lock$
         args: ["--ignore-words", ".codespellignore"]
 
   - repo: https://github.com/RobertCraigie/pyright-python
@@ -96,18 +75,19 @@ repos:
         language: python
         additional_dependencies:
           - anta[cli]
+          - beautifulsoup4>=4.15.0
           - pytest>=9.2.0
           - respx==0.23.1
           - pytest-httpx>=0.36.2
           - pytest-codspeed>=5.0.4
-          - types-PyYAML==6.0.12.20261103
+          - types-PyYAML==6.0.12.20261122
           - types-requests==2.33.0.20261030
           - types-pyOpenSSL==24.1.0.20240722
-          - zensical==0.1.1
+          - zensical==0.1.3
         files: ^(anta|tests|asynceapi|tools/zensical_extensions)/
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: 341e2a331ba578029e66c2e01183e7a6b5ca9ab4  # frozen: v0.24.0
+    rev: d4df4cec471ce155946474590d7b95920f623ccb  # frozen: v0.24.2
     hooks:
       - id: markdownlint-cli2
         name: Check for Linting errors on Markdown files.
@@ -116,7 +96,7 @@ repos:
           - .github/.markdownlint-cli2.yaml
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: 06a39750ec31860bb44f2acf67182c40016cd1e7  # frozen: v1.32.0
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
     hooks:
       - id: zizmor
         name: Check GitHub Actions with zizmor
@@ -137,7 +117,7 @@ repos:
         language: python
         additional_dependencies:
           - anta[cli]
-          - pydantic-settings==2.16.2
+          - pydantic-settings==2.16.3
       - id: doc-snippets
         name: Generate doc snippets
         entry: >-
@@ -151,4 +131,4 @@ repos:
           - anta[cli]
           # Keep generated CLI snippets stable with Click's optional subcommand rendering.
           - click~=8.5.1
-          - pydantic-settings==2.16.2
+          - pydantic-settings==2.16.3
