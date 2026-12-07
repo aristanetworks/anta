@@ -4,7 +4,7 @@ Each test’s expected results use the advisory assessment states described in [
 
 ## SA225
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -36,7 +36,7 @@ Verify whether the device is impacted by Security Advisory 0225.
 
 ## SA224
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -68,7 +68,7 @@ Verify whether the device is impacted by Security Advisory 0224.
 
 ## SA223
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -102,7 +102,7 @@ Verify whether the device is impacted by Security Advisory 0223.
 
 ## SA222
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -136,7 +136,7 @@ Verify whether the device is impacted by Security Advisory 0222.
 
 ## SA221
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -168,7 +168,7 @@ Verify whether the device is impacted by Security Advisory 0221.
 
 ## SA220
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -198,7 +198,7 @@ Verify whether the device is impacted by Security Advisory 0220.
 
 ## SA219
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -230,7 +230,7 @@ Verify whether the device is impacted by Security Advisory 0219.
 
 ## SA218
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -262,7 +262,7 @@ Verify whether the device is impacted by Security Advisory 0218.
 
 ## SA217
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -300,7 +300,7 @@ Verify whether the device is impacted by Security Advisory 0217.
 
 ## SA216
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -334,7 +334,7 @@ Verify whether the device is impacted by Security Advisory 0216.
 
 ## SA215
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -362,7 +362,7 @@ Verify whether the device is impacted by Security Advisory 0215.
 
 ## SA214
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -390,7 +390,7 @@ Verify whether the device is impacted by Security Advisory 0214.
 
 ## SA213
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -420,7 +420,7 @@ Verify whether the device is impacted by Security Advisory 0213.
 
 ## SA212
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -458,7 +458,7 @@ Verify whether the device is impacted by Security Advisory 0212.
 
 ## SA211
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -494,7 +494,7 @@ Verify whether the device is impacted by Security Advisory 0211.
 
 ## SA210
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -522,7 +522,7 @@ Verify whether the device is impacted by Security Advisory 0210.
 
 ## SA209
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -554,7 +554,7 @@ Verify whether the device is impacted by Security Advisory 0209.
 
 ## SA208
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -586,7 +586,7 @@ Verify whether the device is impacted by Security Advisory 0208.
 
 ## SA207
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -616,7 +616,7 @@ Verify whether the device is impacted by Security Advisory 0207.
 
 ## SA206
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -644,7 +644,7 @@ Verify whether the device is impacted by Security Advisory 0206.
 
 ## SA205
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -676,7 +676,7 @@ Verify whether the device is impacted by Security Advisory 0205.
 
 ## SA201
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -714,7 +714,7 @@ Assess EOS and TerminAttr software versions against Security Advisory 0201.
 
 ## SA178
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -745,7 +745,7 @@ Verify whether the device is impacted by Security Advisory 0178.
 
 ## SA177
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -773,7 +773,7 @@ Verify whether the device is impacted by Security Advisory 0177.
 
 ## SA176
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -795,7 +795,7 @@ Verify whether the device is impacted by Security Advisory 0176.
 
 ## SA175
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -817,7 +817,7 @@ Verify whether the device is impacted by Security Advisory 0175.
 
 ## SA174
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -840,7 +840,7 @@ Verify whether the device is impacted by Security Advisory 0174.
 
 ## SA173
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -869,7 +869,7 @@ Verify whether the device is impacted by Security Advisory 0173.
 
 ## SA172
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -892,7 +892,7 @@ Verify whether the device is impacted by Security Advisory 0172.
 
 ## SA171
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -931,7 +931,7 @@ Verify whether the device is impacted by Security Advisory 0171.
 
 ## SA170
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -953,7 +953,7 @@ Verify whether the device is impacted by Security Advisory 0170.
 
 ## SA169
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -976,7 +976,7 @@ Verify whether the device is impacted by Security Advisory 0169.
 
 ## SA168
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -998,7 +998,7 @@ Verify whether the device is impacted by Security Advisory 0168.
 
 ## SA167
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1020,7 +1020,7 @@ Verify whether the device is impacted by Security Advisory 0167.
 
 ## SA166
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1042,7 +1042,7 @@ Verify whether the device is impacted by Security Advisory 0166.
 
 ## SA165
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1064,7 +1064,7 @@ Verify whether the device is impacted by Security Advisory 0165.
 
 ## SA164
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1086,7 +1086,7 @@ Verify whether the device is impacted by Security Advisory 0164.
 
 ## SA163
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1109,7 +1109,7 @@ Verify whether the device is impacted by Security Advisory 0163.
 
 ## SA162
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1132,7 +1132,7 @@ Verify whether the device is impacted by Security Advisory 0162.
 
 ## SA161
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1160,7 +1160,7 @@ Verify whether the device is impacted by Security Advisory 0161.
 
 ## SA160
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1191,7 +1191,7 @@ Verify whether the device is impacted by Security Advisory 0160.
 
 ## SA159
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1219,7 +1219,7 @@ Verify whether the device is impacted by Security Advisory 0159.
 
 ## SA158
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1250,7 +1250,7 @@ Verify whether the device is impacted by Security Advisory 0158.
 
 ## SA157
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1278,7 +1278,7 @@ Verify whether the device is impacted by Security Advisory 0157.
 
 ## SA156
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1307,7 +1307,7 @@ Verify whether the device is impacted by Security Advisory 0156.
 
 ## SA155
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1329,7 +1329,7 @@ Verify whether the device is impacted by Security Advisory 0155.
 
 ## SA154
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1357,7 +1357,7 @@ Verify whether the device is impacted by Security Advisory 0154.
 
 ## SA153
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1385,7 +1385,7 @@ Verify whether the device is impacted by Security Advisory 0153.
 
 ## SA152
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1413,7 +1413,7 @@ Verify whether the device is impacted by Security Advisory 0152.
 
 ## SA151
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1435,7 +1435,7 @@ Verify whether the device is impacted by Security Advisory 0151.
 
 ## SA150
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1463,7 +1463,7 @@ Verify whether the device is impacted by Security Advisory 0150.
 
 ## SA149
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1485,7 +1485,7 @@ Verify whether the device is impacted by Security Advisory 0149.
 
 ## SA147
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1508,7 +1508,7 @@ Verify whether the device is impacted by Security Advisory 0147.
 
 ## SA146
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1537,7 +1537,7 @@ Verify whether the device is impacted by Security Advisory 0146.
 
 ## SA142
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1560,7 +1560,7 @@ Verify whether the device is impacted by Security Advisory 0142.
 
 ## SA140
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -1582,7 +1582,7 @@ Verify whether the device is impacted by Security Advisory 0140.
 
 ## SA117
 
-![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >

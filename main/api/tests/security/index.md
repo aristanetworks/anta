@@ -390,7 +390,7 @@ Verifies if the SSHD agent is disabled in the default VRF.
 
 ### VerifySpecificIPSecConn
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies the IPv4 security connections.
 

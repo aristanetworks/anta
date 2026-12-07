@@ -12,7 +12,7 @@ The lab may cover only a limited number of security advisories available in the 
 
 To get started, sign in at [labs.arista.com](<https://labs.arista.com/>) and confirm that you can access the service. Then launch the lab.
 
-[Start the ANTA PSIRT lab](<https://labs.arista.com/launch?lab_type=anta-psirt&amp;origin=tech-lib>)
+[Start the ANTA PSIRT lab](<https://labs.arista.com/launch?lab_type=anta-psirt&origin=tech-lib>)
 
 Once the lab is ready, follow the walkthrough provided in the lab environment.
 

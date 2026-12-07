@@ -2,7 +2,7 @@
 
 ## VerifyRunningConfig
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>) ![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>) ![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
 
 > [!WARNING]
 >
@@ -190,7 +190,7 @@ Verifies there is no difference between the running-config and the startup-confi
 
 ## VerifyRunningConfigLines
 
-![Static Badge](<https://img.shields.io/badge/DEPRECATED-yellow?style=flat&amp;logoSize=auto>) ![Static Badge](<https://img.shields.io/badge/REMOVAL-v2.0.0-grey?style=flat&amp;logoSize=auto&amp;labelColor=red>)  
+![Static Badge](<https://img.shields.io/badge/DEPRECATED-yellow?style=flat&logoSize=auto>) ![Static Badge](<https://img.shields.io/badge/REMOVAL-v2.0.0-grey?style=flat&logoSize=auto&labelColor=red>)  
 **Replaced with:** `VerifyRunningConfig`
 
 Verifies the given regular expression patterns are present in the running-config.

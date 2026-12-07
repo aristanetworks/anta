@@ -2,7 +2,7 @@
 
 ### VerifyStunClient
 
-![Static Badge](<https://img.shields.io/badge/DEPRECATED-yellow?style=flat&amp;logoSize=auto>) ![Static Badge](<https://img.shields.io/badge/REMOVAL-v2.0.0-grey?style=flat&amp;logoSize=auto&amp;labelColor=red>)  
+![Static Badge](<https://img.shields.io/badge/DEPRECATED-yellow?style=flat&logoSize=auto>) ![Static Badge](<https://img.shields.io/badge/REMOVAL-v2.0.0-grey?style=flat&logoSize=auto&labelColor=red>)  
 **Replaced with:** `VerifyStunClientTranslation`
 
 (Deprecated) Verifies the translation for a source address on a STUN client.

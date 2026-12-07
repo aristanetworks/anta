@@ -45,7 +45,7 @@ Verifies the Adaptive Virtual Topology (AVT) role of a device.
 
 ### VerifyAVTSpecificPath
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies the Adaptive Virtual Topology (AVT) path.
 

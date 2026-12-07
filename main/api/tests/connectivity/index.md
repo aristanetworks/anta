@@ -2,7 +2,7 @@
 
 ### VerifyLLDPNeighbors
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies the connection status of the specified LLDP (Link Layer Discovery Protocol) neighbors.
 
@@ -53,7 +53,7 @@ This test performs the following checks for each specified LLDP neighbor:
 
 ### VerifyReachability
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Test network reachability to one or many destination IP(s).
 

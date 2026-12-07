@@ -18,7 +18,7 @@ Verifies there is no STP blocked ports.
 
 ## VerifySTPCounters
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies there is no errors in STP BPDU packets.
 

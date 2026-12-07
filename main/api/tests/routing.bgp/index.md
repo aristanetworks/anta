@@ -578,7 +578,7 @@ This test performs the following checks for each specified peer:
 
 ### VerifyBGPPeerSession
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies the session state of BGP peers.
 

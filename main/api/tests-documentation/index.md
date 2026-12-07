@@ -47,7 +47,7 @@ All these tests can be imported in a [catalog](<../../usage-inventory-catalog/in
 
 ### Atomic result support
 
-Tests marked with the following badge in the documentation support **Atomic Results**: ![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+Tests marked with the following badge in the documentation support **Atomic Results**: ![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 This means that when `anta nrfu <command>` is run with the `--expand` flag (currently supported for `table` and `text`), the report expands the test results to show one entry per input.
 

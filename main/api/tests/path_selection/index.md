@@ -22,7 +22,7 @@ The expected states are ‘IPsec established’, ‘Resolved’ for path and ‘
 
 ### VerifySpecificPath
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies the DPS path and telemetry state of an IPv4 peer.
 

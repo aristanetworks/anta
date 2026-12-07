@@ -2,7 +2,7 @@
 
 ### VerifyEVPNSanity
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies there are no EVPN sanity-check inconsistencies.
 

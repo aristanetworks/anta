@@ -95,7 +95,7 @@ Compatible with Arista 7280R, 7500R, 7800R and 7700R series platforms.
 
 ## VerifyEnvironmentCooling
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies the status of power supply fans and all fan trays.
 
@@ -124,7 +124,7 @@ Verifies the status of power supply fans and all fan trays.
 
 ## VerifyEnvironmentPower
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies the power supplies state and input voltage.
 
@@ -207,7 +207,7 @@ Verifies hardware capacity utilization.
 
 ## VerifyInventory
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies the physical hardware inventory of the device.
 
@@ -361,7 +361,7 @@ Verifies if the device temperature is within acceptable limits.
 
 ## VerifyTransceiversManufacturers
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies if all the transceivers come from approved manufacturers.
 
@@ -396,7 +396,7 @@ Verifies if all the transceivers come from approved manufacturers.
 
 ## VerifyTransceiversTemperature
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies if all the transceivers are operating at an acceptable temperature.
 

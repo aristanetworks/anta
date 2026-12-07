@@ -45,7 +45,7 @@ This test performs the following checks for each IPv4 prefix:
 
 ### VerifyIPv4RoutePresencePerPrefix
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies that the provided IPv4 prefixes are present in the routing table.
 
@@ -87,7 +87,7 @@ Verifies that the provided IPv4 prefixes are present in the routing table.
 
 ### VerifyIPv4RoutePresencePerVRF
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies that the provided IPv4 prefixes are present in the routing table.
 
@@ -235,7 +235,7 @@ Verifies the routing status for IPv4/IPv6 unicast, multicast, and IPv6 interface
 
 ### VerifyRoutingTableEntry
 
-![Static Badge](<https://img.shields.io/badge/DEPRECATED-yellow?style=flat&amp;logoSize=auto>) ![Static Badge](<https://img.shields.io/badge/REMOVAL-v2.0.0-grey?style=flat&amp;logoSize=auto&amp;labelColor=red>)  
+![Static Badge](<https://img.shields.io/badge/DEPRECATED-yellow?style=flat&logoSize=auto>) ![Static Badge](<https://img.shields.io/badge/REMOVAL-v2.0.0-grey?style=flat&logoSize=auto&labelColor=red>)  
 **Replaced with:** `VerifyIPv4RoutePresencePerPrefix`, `VerifyIPv4RoutePresencePerVRF`
 
 (Deprecated) Verifies that the provided routes are present in the routing table of a specified VRF.
@@ -269,7 +269,7 @@ Verifies the routing status for IPv4/IPv6 unicast, multicast, and IPv6 interface
 
 ### VerifyRoutingTableSize
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies the size of the IP routing table.
 

@@ -29,7 +29,7 @@ Verifies if Proxy ARP is enabled.
 
 ### VerifyIllegalLACP
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies there are no illegal LACP packets in port channels.
 
@@ -62,7 +62,7 @@ Verifies there are no illegal LACP packets in port channels.
 
 ### VerifyInterfaceDiscards
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies that the interfaces packet discard counters are equal to zero.
 
@@ -95,7 +95,7 @@ Verifies that the interfaces packet discard counters are equal to zero.
 
 ### VerifyInterfaceErrDisabled
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies there are no interfaces in the errdisabled state.
 
@@ -127,7 +127,7 @@ Verifies there are no interfaces in the errdisabled state.
 
 ### VerifyInterfaceErrors
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies that the interfaces error counters are equal to zero.
 
@@ -189,7 +189,7 @@ Verifies the interface IPv4 addresses.
 
 ### VerifyInterfaceUtilization
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies that the utilization of interfaces is below a certain threshold.
 
@@ -526,7 +526,7 @@ Verifies the speed, lanes, auto-negotiation status, and mode as full duplex for 
 
 ### VerifyInterfacesStatus
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies the operational states of specified interfaces to ensure they match expected configurations.
 
@@ -799,7 +799,7 @@ Verifies that the device has the expected number of loopback interfaces and all 
 
 ### VerifyPortChannels
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies there are no inactive ports in port channels.
 
@@ -850,7 +850,7 @@ Verifies the status of all SVIs.
 
 ### VerifyStormControlDrops
 
-![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&amp;logoSize=auto>)
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
 
 Verifies there are no interface storm-control drop counters.
 
