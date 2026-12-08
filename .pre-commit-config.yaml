@@ -3,7 +3,7 @@
 # Keep YAML so Renovate's pre-commit manager can update hooks and dependencies.
 # See https://pre-commit.com/hooks.html for more hooks
 # Include root documentation and configuration in hygiene and spelling checks.
-files: ^(anta|docs|scripts|tests|asynceapi|tools|\.github)/|^[^/]+$
+files: ^(anta|docs|tests|asynceapi|\.github)/|^[^/]+$
 
 repos:
   - repo: builtin
@@ -83,8 +83,7 @@ repos:
           - types-PyYAML==6.0.12.20261122
           - types-requests==2.33.0.20261030
           - types-pyOpenSSL==24.1.0.20240722
-          - zensical==0.1.4
-        files: ^(anta|tests|asynceapi|tools/zensical_extensions)/
+        files: ^(anta|tests|asynceapi)/
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: d4df4cec471ce155946474590d7b95920f623ccb  # frozen: v0.24.2
