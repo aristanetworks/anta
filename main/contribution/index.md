@@ -406,7 +406,7 @@ Documentation tooling requires Python 3.11 or newer. ANTA’s library Python req
 Run pip with a compatible Python interpreter to install the documentation requirements from the root of the repo:
 
 ```
-pip install -e . --group doc -e tools/zensical_extensions
+pip install -e . --group doc
 ```
 
 #### Testing documentation
@@ -428,6 +428,10 @@ Run the same build command used by CI before opening a documentation PR:
 ```
 zensical build --strict
 ```
+
+> [!NOTE]
+>
+> Make sure to commit any new pages first and to have full Git history, as `--strict` fails when a page has no Git history.
 
 Use `zensical build --clean` when you want to remove the previous generated output before building locally:
 
@@ -499,7 +503,7 @@ Use the existing Mermaid conventions in `docs/api/class-diagram.mmd`:
 Build the documentation locally and inspect the rendered diagram after editing it:
 
 ```
-uv run --group doc --with-editable tools/zensical_extensions zensical build --clean --strict
+uv run --group doc zensical build --clean --strict
 ```
 
 The rendered diagram has a fullscreen button for readability. Use it to check that labels are visible and that the layout still reads correctly on a screen.
