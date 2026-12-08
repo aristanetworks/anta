@@ -131,6 +131,11 @@ required-version = ">=0.9.25"
 # Match Renovate's minimumReleaseAge, including transitive lock updates.
 exclude-newer = "7 days"
 
+[tool.uv.dependency-groups]
+# Patched Soup Sieve releases require Python 3.11.5 or newer.
+doc = { requires-python = ">=3.11.5" }
+test = { requires-python = ">=3.11.5" }
+
 ################################
 # Version
 ################################
