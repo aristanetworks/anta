@@ -87,7 +87,7 @@ jobs:
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.13.10"
+          version: "0.13.11"
           python-version: "3.11"
       - name: Check lock freshness
         run: uv lock --check
@@ -165,7 +165,7 @@ jobs:
         with:
           python-version: "3.14"
       - name: Install dependencies
-        run: pip install -e ".[cli]" --group doc -e tools/zensical_extensions
+        run: pip install -e ".[cli]" --group doc
       - name: "Build Zensical documentation offline"
         run: zensical build --strict
       - name: Check LLM documentation export coverage

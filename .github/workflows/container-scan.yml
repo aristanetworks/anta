@@ -69,7 +69,7 @@ jobs:
           TRIVY_PLATFORM: linux/amd64
         with:
           # renovate: datasource=github-releases depName=aquasecurity/trivy
-          version: v0.76.2
+          version: v0.77.0
           scan-type: image
           image-ref: ${{ env.IMAGE_REF }}
           scanners: vuln

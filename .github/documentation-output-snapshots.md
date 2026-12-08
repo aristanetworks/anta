@@ -111,8 +111,10 @@ Before committing a regenerated snapshot:
 
 Run the focused tests and documentation checks:
 
+Before running the strict documentation build, commit any new Markdown pages and ensure the checkout has full Git history. Pages without Git history cause the strict build to fail. See [Testing documentation](../docs/contribution.md#testing-documentation) in the contribution guide.
+
 ```bash
 uv run --no-default-groups --extra cli --group test pytest tests/docs/test_generate_snippet.py tests/docs/test_doc_output_examples.py tests/docs/test_asciinema.py
 prek run --files <changed-file> [<changed-file> ...]
-uv run --group doc --with-editable tools/zensical_extensions zensical build --clean --strict
+uv run --group doc zensical build --clean --strict
 ```
