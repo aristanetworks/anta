@@ -439,7 +439,7 @@ zensical build --strict
 ```
 
 !!! note
-    Make sure to commit any new pages first and to have full git history, as `--strict` fails when a page has no git history
+    Make sure to commit any new pages first and to have full Git history, as `--strict` fails when a page has no Git history.
 
 Use `zensical build --clean` when you want to remove the previous generated output before building locally:
 
