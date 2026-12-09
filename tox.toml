@@ -1,6 +1,6 @@
 ################################
 # Tox
-# Not in pyproject.toml because: 
+# Not in pyproject.toml because:
 # https://github.com/mbarkhau/bumpver/issues/247
 ################################
 requires = ["tox>=4.21"]
