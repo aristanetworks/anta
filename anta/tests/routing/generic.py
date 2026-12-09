@@ -607,3 +607,106 @@ class VerifyIPv4RoutePresencePerVRF(AntaTest):
             # Verifying that the expected IPv4 prefix is present or not in the routing table
             if prefix not in routes_details:
                 result.is_failure("Route not found")
+
+
+class VerifyRouteMapSanity(AntaTest):
+    """Verifies there are no route-map config-sanity inconsistencies.
+
+    Expected Results
+    ----------------
+    * Success: The test will pass if the command reports no route-map configuration sanity issues.
+    * Failure: The test will fail if any route-map is included in the configuration sanity output.
+
+    Examples
+    --------
+    ```yaml
+    anta.tests.routing:
+      generic:
+        - VerifyRouteMapSanity:
+    ```
+    """
+
+    categories: ClassVar[list[str]] = ["routing"]
+    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command="show route-map config-sanity", revision=5)]
+    _atomic_support: ClassVar[bool] = True
+
+    _REFERENCE_TYPES: ClassVar[dict[str, str]] = {
+        "accessList": "AccessList",
+        "asPathList": "AS-path list",
+        "prefixList": "Prefix-list",
+        "ipv6PrefixList": "IPv6 prefix-list",
+        "ipAddrDynamicPrefixList": "Dynamic prefix-list",
+        "ipv6AddrDynamicPrefixList": "IPv6 dynamic prefix-list",
+        "routerIdPrefixList": "Router-ID prefix-list",
+        "routeTagSet": "Tag set",
+        "aggregateAttributes": "Aggregate-attributes route-map",
+        "community": "Community",
+        "largeCommunity": "Large community",
+        "extCommunity": "Extended community",
+        "communityAddOrReplace": "Community",
+        "communityDelete": "Community-list (delete)",
+        "communityFilter": "Community-list (filter)",
+        "extCommunityFilter": "Extended community-list (filter)",
+        "largeCommunityFilter": "Large community-list (filter)",
+        "name": "Sub-route-map",
+    }
+
+    def _get_match_reference_messages(self, match_rules: dict[str, Any]) -> list[str]:
+        """Return failure messages for named match references retained by config-sanity.
+
+        EOS removes valid named references from this diagnostic model. Community-list
+        names are handled separately since their presence alone does not indicate a failure.
+        """
+        messages = [
+            f"{self._REFERENCE_TYPES[rule]} {reference} is undefined"
+            for rule in (
+                "accessList",
+                "asPathList",
+                "prefixList",
+                "ipv6PrefixList",
+                "ipAddrDynamicPrefixList",
+                "ipv6AddrDynamicPrefixList",
+                "routerIdPrefixList",
+                "routeTagSet",
+            )
+            if (reference := match_rules.get(rule))
+        ]
+        if reference := match_rules.get("aggregation", {}).get("aggregateAttributes"):
+            messages.append(f"{self._REFERENCE_TYPES['aggregateAttributes']} {reference} is undefined")
+        return messages
+
+    def _get_reference_messages(self, entry: dict[str, Any]) -> list[str]:
+        """Return failure messages for undefined references, ignored set entries, and continue targets."""
+        messages: list[str] = []
+        for rule_group in ("matchRules", "setRules", "subRouteMap"):
+            for rule, debug_info in entry.get(rule_group, {}).get("debugInfo", {}).items():
+                clause = {"matchRules": "Match ", "setRules": "Set "}.get(rule_group, "")
+                reference_type = f"{clause}{self._REFERENCE_TYPES.get(rule, rule)}"
+                if "undefined" in debug_info:
+                    messages.append(f"{reference_type} {debug_info['undefined']} is undefined")
+                if rule_group == "setRules" and "ignored" in debug_info:
+                    messages.append(f"{reference_type} {debug_info['ignored']} is ignored")
+        messages.extend(self._get_match_reference_messages(entry.get("matchRules", {})))
+        if entry.get("continueClause"):
+            target = entry.get("continueSeqno", "next sequence")
+            messages.append(f"continue target {target} is undefined")
+        return messages
+
+    @AntaTest.anta_test
+    def test(self) -> None:
+        """Main test function for VerifyRouteMapSanity."""
+        command_output = self.instance_commands[0].json_output
+        route_maps = command_output.get("routeMaps", {})
+        if not route_maps:
+            self.result.is_success()
+            return
+
+        for name, route_map in route_maps.items():
+            # EOS only returns route-maps with sanity issues. Default to failure to avoid passing unsupported checks.
+            result = self.result.add(description=f"Route-Map: {name}", status=AntaTestStatus.FAILURE)
+            for sequence, entry in route_map.get("entries", {}).items():
+                if not (messages := self._get_reference_messages(entry)):
+                    result.is_failure(f"Sequence: {sequence} - Configuration sanity issue detected")
+                    continue
+                for message in messages:
+                    result.is_failure(f"Sequence: {sequence} - {message}")
