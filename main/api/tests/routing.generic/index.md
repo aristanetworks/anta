@@ -176,6 +176,27 @@ This test performs the following checks for each IPv4 route:
 | --- | --- | --- | --- |
 | `routes_entries` | `list[IPv4RouteEntry]` | List of IPv4 route(s). | *\-* |
 
+### VerifyRouteMapSanity
+
+![Atomic support badge](<https://img.shields.io/badge/Atomic result support-brightgreen?style=flat&logoSize=auto>)
+
+Verifies there are no route-map config-sanity inconsistencies.
+
+**Expected Results**
+
+- Success: The test will pass if the command reports no route-map configuration sanity issues.
+- Failure: The test will fail if any route-map is included in the configuration sanity output.
+
+> [!NOTE]
+>
+> **Examples**
+>
+> ```
+> anta.tests.routing:
+>   generic:
+>     - VerifyRouteMapSanity:
+> ```
+
 ### VerifyRoutingProtocolModel
 
 Verifies the configured routing protocol model.
