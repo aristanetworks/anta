@@ -636,7 +636,7 @@ class VerifyRouteMapSanity(AntaTest):
         "prefixList": "Prefix-list",
         "ipv6PrefixList": "IPv6 prefix-list",
         "ipAddrDynamicPrefixList": "Dynamic prefix-list",
-        "ipv6AddrDynamicPrefixListr": "IPv6 dynamic prefix-list",
+        "ipv6AddrDynamicPrefixList": "IPv6 dynamic prefix-list",
         "routerIdPrefixList": "Router-ID prefix-list",
         "routeTagSet": "Tag set",
         "aggregateAttributes": "Aggregate-attributes route-map",
@@ -665,7 +665,7 @@ class VerifyRouteMapSanity(AntaTest):
                 "prefixList",
                 "ipv6PrefixList",
                 "ipAddrDynamicPrefixList",
-                "ipv6AddrDynamicPrefixListr",
+                "ipv6AddrDynamicPrefixList",
                 "routerIdPrefixList",
                 "routeTagSet",
             )
@@ -702,7 +702,10 @@ class VerifyRouteMapSanity(AntaTest):
             return
 
         for name, route_map in route_maps.items():
-            result = self.result.add(description=f"Route-Map: {name}", status=AntaTestStatus.SUCCESS)
+            result = self.result.add(description=f"Route-Map: {name}", status=AntaTestStatus.FAILURE)
             for sequence, entry in route_map.get("entries", {}).items():
-                for message in self._get_reference_messages(entry):
+                if not (messages := self._get_reference_messages(entry)):
+                    result.is_failure(f"Sequence: {sequence} - Configuration sanity issue detected")
+                    continue
+                for message in messages:
                     result.is_failure(f"Sequence: {sequence} - {message}")

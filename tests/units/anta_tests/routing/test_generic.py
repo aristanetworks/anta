@@ -1249,7 +1249,7 @@ DATA: AntaUnitTestData = {
                                     "routeTagSet": "TAG-SET-BGP-EXPORT",
                                     "ipv6PrefixList": "PL-IPV6-EXPORT",
                                     "routerIdPrefixList": "PL-ROUTER-ID",
-                                    "ipv6AddrDynamicPrefixListr": "DPL-IPV6-EXPORT",
+                                    "ipv6AddrDynamicPrefixList": "DPL-IPV6-EXPORT",
                                     "debugInfo": {
                                         "community": {"undefined": "CL-BGP-EXPORT"},
                                         "largeCommunity": {"undefined": "LCL-BGP-EXPORT"},
@@ -1359,7 +1359,7 @@ DATA: AntaUnitTestData = {
                         "entries": {
                             "10": {
                                 "filterType": "permit",
-                                "matchRules": {"ipv6AddrDynamicPrefixListr": "DPL-IPV6-EXPORT", "debugInfo": {}},
+                                "matchRules": {"ipv6AddrDynamicPrefixList": "DPL-IPV6-EXPORT", "debugInfo": {}},
                                 "setRules": {"debugInfo": {}},
                                 "description": [],
                             },
@@ -1497,6 +1497,37 @@ DATA: AntaUnitTestData = {
                         "Sequence: 10 - Set Extended community-list (filter) ECL-BGP-FILTER is undefined",
                         "Sequence: 10 - Set Large community-list (filter) LCL-BGP-FILTER is undefined",
                     ],
+                },
+            ],
+        },
+    },
+    (VerifyRouteMapSanity, "failure-unrecognized-sanity-issue"): {
+        "eos_data": [
+            {
+                "routeMaps": {
+                    "RM-BGP-EXPORT": {
+                        "entries": {
+                            "10": {
+                                "filterType": "permit",
+                                "matchRules": {"debugInfo": {}},
+                                "setRules": {"debugInfo": {}},
+                                # Synthetic diagnostic to simulate a future EOS sanity check.
+                                "newSanityCheck": True,
+                                "description": [],
+                            },
+                        },
+                    },
+                },
+            },
+        ],
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Route-Map: RM-BGP-EXPORT - Sequence: 10 - Configuration sanity issue detected"],
+            "atomic_results": [
+                {
+                    "description": "Route-Map: RM-BGP-EXPORT",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": ["Sequence: 10 - Configuration sanity issue detected"],
                 },
             ],
         },
