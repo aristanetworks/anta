@@ -92,6 +92,16 @@ _DATA: AntaUnitTestData = {
             None,
         ),
     },
+    (SA229, "missing-version-on-presumed-omission"): {
+        "version": None,
+        "platform": build_eos_platform("DCS-7010T-48"),
+        "eos_data": [],
+        "expected": expected(
+            AntaTestStatus.ERROR,
+            "The test could not determine the EOS version because it is missing from device metadata.",
+            None,
+        ),
+    },
     (SA229, "unknown-platform"): {
         "version": build_eos_version("4.35.6M"),
         "platform": build_eos_platform("UNRECOGNIZED"),
@@ -204,7 +214,7 @@ def test_all_required_unavailable_facts_are_retained(problem: FactProblemKind, m
     assert tuple(item.observations for item in finding.problems) == tuple((versions, platforms)[i] for i in missing)
 
 
-@pytest.mark.parametrize("model", ["UNRECOGNIZED", "DCS-7508N"])
+@pytest.mark.parametrize("model", ["UNRECOGNIZED", "DCS-7508N", "DCS-7289-CH", "DCS-7504N"])
 def test_unknown_or_incomplete_platform_is_error(model: str) -> None:
     """Unknown or incomplete identity cannot establish platform scope."""
     finding = _assess_sa229(eos_version_fact("4.35.6M"), platform_fact(model))
@@ -212,15 +222,34 @@ def test_unknown_or_incomplete_platform_is_error(model: str) -> None:
     assert tuple((item.definition, item.problem) for item in finding.problems) == ((PlatformIdentityFact, FactProblemKind.INVALID),)
 
 
-@pytest.mark.parametrize("model", ["DCS-7150S-24", "DCS-7160-48YC6", "DCS-7050SX2-72Q"])
+@pytest.mark.parametrize(
+    ("model", "modules"),
+    [
+        pytest.param("DCS-7010T-48", None, id="7010"),
+        pytest.param("DCS-7150S-24", None, id="7150"),
+        pytest.param("DCS-7160-48YC6", None, id="7160"),
+        pytest.param("DCS-7050SX-64", None, id="7050X"),
+        pytest.param("DCS-7050SX2-72Q", None, id="7050X2"),
+        pytest.param("DCS-7250QX-64", None, id="7250X"),
+        pytest.param("DCS-7280SE-64", None, id="7280E-7280SE"),
+        pytest.param("DCS-7289-CH", {"modules": {"Switchcard1": {"modelName": "7289R3A-SC"}}}, id="7289R3A"),
+        pytest.param("DCS-7504N", {"modules": {"Linecard3": {"modelName": "7500E-36Q-LC"}}}, id="7500E"),
+        pytest.param("DCS-DS-7720R4-128PE", None, id="7720R4"),
+    ],
+)
 @pytest.mark.parametrize(
     ("version", "result_type"),
     [("4.21.2F", NotAffectedResult), ("4.21.3F", AffectedResult), ("4.31.0F", AffectedResult), (None, ErrorResult)],
 )
-def test_presumed_advisory_omissions_follow_software_scope(model: str, version: str | None, result_type: type) -> None:
+def test_presumed_advisory_omissions_follow_software_scope(
+    model: str, modules: dict[str, dict[str, dict[str, str]]] | None, version: str | None, result_type: type
+) -> None:
     """Presumed advisory omissions remain subject to software scope and required version evidence."""
     version_fact = eos_version_fact(version) if version is not None else EosVersionFact.unavailable(FactProblemKind.MISSING, SOURCE)
-    finding = _assess_sa229(version_fact, platform_fact(model))
+    identity = build_eos_platform(model, modules)
+    assert identity is not None
+    platform = PlatformIdentityFact.from_identity(identity).available(SOURCE)
+    finding = _assess_sa229(version_fact, platform)
     assert isinstance(finding, result_type)
     if isinstance(finding, ErrorResult):
         assert tuple((item.definition, item.problem) for item in finding.problems) == ((EosVersionFact, FactProblemKind.MISSING),)
@@ -234,6 +263,7 @@ def test_presumed_advisory_omissions_follow_software_scope(model: str, version: 
         PlatformFamily.SERIES_720_XP,
         PlatformFamily.SERIES_722_XPM,
         PlatformFamily.SERIES_750_X,
+        PlatformFamily.SERIES_7010,
         PlatformFamily.SERIES_7010_TX,
         PlatformFamily.SERIES_7020_R,
         PlatformFamily.SERIES_7020_R4,
@@ -241,6 +271,7 @@ def test_presumed_advisory_omissions_follow_software_scope(model: str, version: 
         PlatformFamily.SERIES_7150,
         PlatformFamily.SERIES_7160,
         PlatformFamily.SERIES_7170,
+        PlatformFamily.SERIES_7050_X,
         PlatformFamily.SERIES_7050_X2,
         PlatformFamily.SERIES_7050_X3,
         PlatformFamily.SERIES_7050_X4,
@@ -249,24 +280,30 @@ def test_presumed_advisory_omissions_follow_software_scope(model: str, version: 
         PlatformFamily.SERIES_7060_X4,
         PlatformFamily.SERIES_7060_X5,
         PlatformFamily.SERIES_7060_X6,
+        PlatformFamily.SERIES_7250_X,
         PlatformFamily.SERIES_7260_X,
         PlatformFamily.SERIES_7260_X3,
+        PlatformFamily.SERIES_7280_E,
+        PlatformFamily.SERIES_7280_SE,
         PlatformFamily.SERIES_7280_R,
         PlatformFamily.SERIES_7280_R2,
         PlatformFamily.SERIES_7280_R3,
         PlatformFamily.SERIES_7280_R4,
+        PlatformFamily.SERIES_7289_R3A,
         PlatformFamily.SERIES_7300_X,
         PlatformFamily.SERIES_7300_X3,
         PlatformFamily.SERIES_7320_X,
         PlatformFamily.SERIES_7358_X4,
         PlatformFamily.SERIES_7368_X4,
         PlatformFamily.SERIES_7388_X5,
+        PlatformFamily.SERIES_7500_E,
         PlatformFamily.SERIES_7500_R,
         PlatformFamily.SERIES_7500_R2,
         PlatformFamily.SERIES_7500_R3,
         PlatformFamily.SERIES_7800_R3,
         PlatformFamily.SERIES_7800_R4,
         PlatformFamily.SERIES_7700_R4,
+        PlatformFamily.SERIES_7720_R4,
         PlatformFamily.ZTX_7200,
         PlatformFamily.CEOS_LAB,
         PlatformFamily.VEOS_LAB,
@@ -337,7 +374,7 @@ def test_metadata_and_registration() -> None:
     """Register the published revision and CVE without inventing fixed releases."""
     assert ADVISORY.sa_number == "0229"
     assert ADVISORY.title == "Security Advisory 0229"
-    assert ADVISORY.last_updated == date(2026, 11, 24)
+    assert ADVISORY.last_updated == date(2026, 12, 8)
     assert ADVISORY.url == "https://www.arista.com/en/support/advisories-notices/security-advisory/25220-security-advisory-0229"
     assert tuple((item.id, item.severity) for item in ADVISORY.vulnerabilities) == (("CVE-2026-99288", _AdvisoryVulnerabilitySeverity.HIGH),)
     assert FIXED_RELEASES == ()

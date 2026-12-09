@@ -40,6 +40,7 @@ AFFECTED_PLATFORM_FAMILIES = frozenset(
         PlatformFamily.SERIES_720_XP,
         PlatformFamily.SERIES_722_XPM,
         PlatformFamily.SERIES_750_X,
+        PlatformFamily.SERIES_7010,
         PlatformFamily.SERIES_7010_TX,
         PlatformFamily.SERIES_7020_R,
         PlatformFamily.SERIES_7020_R4,
@@ -47,6 +48,7 @@ AFFECTED_PLATFORM_FAMILIES = frozenset(
         PlatformFamily.SERIES_7150,
         PlatformFamily.SERIES_7160,
         PlatformFamily.SERIES_7170,
+        PlatformFamily.SERIES_7050_X,
         PlatformFamily.SERIES_7050_X2,
         PlatformFamily.SERIES_7050_X3,
         PlatformFamily.SERIES_7050_X4,
@@ -55,24 +57,30 @@ AFFECTED_PLATFORM_FAMILIES = frozenset(
         PlatformFamily.SERIES_7060_X4,
         PlatformFamily.SERIES_7060_X5,
         PlatformFamily.SERIES_7060_X6,
+        PlatformFamily.SERIES_7250_X,
         PlatformFamily.SERIES_7260_X,
         PlatformFamily.SERIES_7260_X3,
+        PlatformFamily.SERIES_7280_E,
+        PlatformFamily.SERIES_7280_SE,
         PlatformFamily.SERIES_7280_R,
         PlatformFamily.SERIES_7280_R2,
         PlatformFamily.SERIES_7280_R3,
         PlatformFamily.SERIES_7280_R4,
+        PlatformFamily.SERIES_7289_R3A,
         PlatformFamily.SERIES_7300_X,
         PlatformFamily.SERIES_7300_X3,
         PlatformFamily.SERIES_7320_X,
         PlatformFamily.SERIES_7358_X4,
         PlatformFamily.SERIES_7368_X4,
         PlatformFamily.SERIES_7388_X5,
+        PlatformFamily.SERIES_7500_E,
         PlatformFamily.SERIES_7500_R,
         PlatformFamily.SERIES_7500_R2,
         PlatformFamily.SERIES_7500_R3,
         PlatformFamily.SERIES_7800_R3,
         PlatformFamily.SERIES_7800_R4,
         PlatformFamily.SERIES_7700_R4,
+        PlatformFamily.SERIES_7720_R4,
         PlatformFamily.ZTX_7200,
         PlatformFamily.CEOS_LAB,
         PlatformFamily.VEOS_LAB,
@@ -82,7 +90,7 @@ AFFECTED_PLATFORM_FAMILIES = frozenset(
 
 ADVISORY = _AdvisoryMetadata(
     sa_number="0229",
-    last_updated=date(2026, 11, 24),
+    last_updated=date(2026, 12, 8),
     title="Security Advisory 0229",
     vulnerabilities=(
         _AdvisoryVulnerability(
@@ -141,14 +149,15 @@ class SA229(_AntaAdvisoryTest):
     idle services, down interfaces, TCP reachability, and absence of crash indicators do not establish safety.
     The test assesses exposure and does not detect exploitation. Non-EOS products covered by the advisory are outside its scope.
 
-    The 7150, 7160, and 7050X2 families are conservatively included as presumed omissions from the advisory's affected-platform list.
-    They remain subject to the affected EOS version range; their inclusion does not establish independently verified hardware impact.
+    The 7010, 7150, 7160, 7050X, 7050X2, 7250X, 7280E/7280SE, 7289R3A, 7500E, and 7720R4 families are conservatively included as presumed
+    omissions from the advisory's affected-platform list. They remain subject to the affected EOS version range; their inclusion does not
+    establish independently verified hardware impact.
 
     The event-handler workaround and effective receive-queue settings are not assessed. An in-scope device is reported as
     Affected regardless of workaround application. This conservative coverage limit does not imply that the workaround is ineffective.
     Assessment uses refreshed device metadata and collects no additional commands. Consult the advisory to apply and verify the workaround.
 
-    Revision 1.2 publishes no fixed EOS releases or hotfix. Following the advisory software-version policy, affected trains from
+    Revision 1.4 publishes no fixed EOS releases or hotfix. Following the advisory software-version policy, affected trains from
     4.21 through 4.37 remain open-ended until fixed releases are published, while preserving the 4.21.3F introduction boundary.
     Later patches and hotfixes in those trains are conservatively reported as Affected even when they exceed the listed maxima.
     This policy does not establish that every later release contains the vulnerability. Remediation recommends a fixed release
