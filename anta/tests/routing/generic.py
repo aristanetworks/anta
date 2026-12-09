@@ -702,6 +702,7 @@ class VerifyRouteMapSanity(AntaTest):
             return
 
         for name, route_map in route_maps.items():
+            # EOS only returns route-maps with sanity issues. Default to failure to avoid passing unsupported checks.
             result = self.result.add(description=f"Route-Map: {name}", status=AntaTestStatus.FAILURE)
             for sequence, entry in route_map.get("entries", {}).items():
                 if not (messages := self._get_reference_messages(entry)):

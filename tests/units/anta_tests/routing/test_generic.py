@@ -1511,7 +1511,7 @@ DATA: AntaUnitTestData = {
                                 "filterType": "permit",
                                 "matchRules": {"debugInfo": {}},
                                 "setRules": {"debugInfo": {}},
-                                # Synthetic diagnostic to simulate a future EOS sanity check.
+                                # Simulate a new EOS check to verify failure with the fallback message.
                                 "newSanityCheck": True,
                                 "description": [],
                             },
