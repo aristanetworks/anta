@@ -1,0 +1,18 @@
+{
+  "vrfs": {
+    "default": {
+      "httpServer": {"configured": false, "running": false, "port": 80},
+      "localHttpServer": {"configured": false, "running": false, "port": 8080},
+      "httpsServer": {"configured": true, "running": true, "port": 443},
+      "unixSocketServer": {"configured": false, "running": false},
+      "services": ["http-commands"]
+    }
+  },
+  "sslProfile": {"name": "ARISTA_DEFAULT_SELF_SIGNED_PROFILE", "configured": true, "state": "valid"},
+  "fipsEnabled": false,
+  "dscpValue": 0,
+  "bufferSize": 0,
+  "logLevel": "none",
+  "iframeAncestors": [],
+  "tlsProtocol": ["1.0", "1.1", "1.2", "1.3"]
+}

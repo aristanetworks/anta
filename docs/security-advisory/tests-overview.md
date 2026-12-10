@@ -30,6 +30,7 @@ ANTA** identifies the first release aligned with that revision.
 
 | Security advisory | Last updated | Introduced in ANTA | Last updated in ANTA | Comment |
 | --- | --- | --- | --- | --- |
+| Security Advisory 0231 | 2026-12-09 | v1.12 | | Three nginx CVEs; HTTP/HTTPS/TLS prerequisites and persistent SWIX; ACLs not assessed |
 | Security Advisory 0230 | | N/A | | Advance Notice |
 | Security Advisory 0229 | 2026-12-08 | v1.12 | | EOS version and platform assessment; workaround not assessed |
 | Security Advisory 0228 | | N/A | | Does not affect EOS; not covered by ANTA |
