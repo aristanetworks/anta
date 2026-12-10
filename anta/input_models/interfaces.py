@@ -11,7 +11,7 @@ from warnings import warn
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from anta.custom_types import Interface, PortChannelInterface
+from anta.custom_types import EthernetInterfaceRange, Interface, PortChannelInterface, expand_normalized_pattern
 
 
 class InterfaceState(BaseModel):
@@ -85,3 +85,33 @@ class InterfaceDetail(InterfaceState):  # pragma: no cover
             stacklevel=2,
         )
         super().__init__(**data)
+
+
+class InterfaceTransceiver(BaseModel):
+    """Model for an Ethernet interface or range and its expected transceiver media type."""
+
+    model_config = ConfigDict(extra="forbid")
+    name: EthernetInterfaceRange
+    """Ethernet interface name or range pattern (e.g., 'Ethernet1', 'et1-3', 'Ethernet1/1-3,5')."""
+    media_type: str
+    """Expected transceiver media type (e.g., '100GBASE-SR4')."""
+    description: str | None = None
+    """Optional metadata describing the interfaces. Used for reporting."""
+
+    @property
+    def expanded_interfaces(self) -> list[str]:
+        """Return the normalized Ethernet interface names from the validated range."""
+        return expand_normalized_pattern(self.name)
+
+    def __str__(self) -> str:
+        """Return a human-readable string representation of the InterfaceTransceiver for reporting.
+
+        Examples
+        --------
+        - Interface: Ethernet1
+        - Interface: Ethernet1 (uplink)
+        """
+        base_string = f"Interface: {self.name}"
+        if self.description is not None:
+            base_string += f" ({self.description})"
+        return base_string

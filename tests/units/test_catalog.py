@@ -1,7 +1,7 @@
 # Copyright (c) 2023-2026 Arista Networks, Inc.
 # Use of this source code is governed by the Apache License 2.0
 # that can be found in the LICENSE file.
-"""test anta.device.py."""
+"""Tests for `anta.catalog`."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from yaml import safe_load
 
 from anta.catalog import AntaCatalog, AntaCatalogFile, AntaTestDefinition
 from anta.models import AntaTest
-from anta.tests.interfaces import VerifyL3MTU
+from anta.tests.interfaces import VerifyInterfacesTransceiverType, VerifyL3MTU
 from anta.tests.mlag import VerifyMlagStatus
 from anta.tests.software import VerifyEOSVersion
 from anta.tests.system import (
@@ -33,6 +33,8 @@ from tests.units.test_models import FakeTestWithInput
 
 if TYPE_CHECKING:
     from _pytest.mark.structures import ParameterSet
+
+    from anta.catalog import RawCatalogInput
 
 DATA_DIR: Path = Path(__file__).parent.parent.resolve() / "data"
 
@@ -335,6 +337,40 @@ class TestAntaCatalog:
         assert len(catalog.tests) == 228
         file = catalog.dump()
         assert sum(len(tests) for tests in file.root.values()) == 228
+
+    def test_dump_transceiver_ranges(self) -> None:
+        """Keep normalized interface ranges compact in model, YAML and JSON catalog dumps."""
+        catalog = AntaCatalog.from_dict(
+            {
+                "anta.tests.interfaces": [
+                    {
+                        "VerifyInterfacesTransceiverType": {
+                            "interfaces": [
+                                {"name": " et1-48 ", "media_type": "100GBASE-SR4", "description": "uplink"},
+                                {"name": "eth49/1/1-Ethernet49/2/1", "media_type": "25GBASE-CR"},
+                            ]
+                        }
+                    }
+                ]
+            }
+        )
+        inputs = catalog.tests[0].inputs
+        assert isinstance(inputs, VerifyInterfacesTransceiverType.Input)
+        assert len(inputs.expanded_interfaces) == 50
+        interfaces = [
+            {"name": "Ethernet1-48", "media_type": "100GBASE-SR4", "description": "uplink"},
+            {"name": "Ethernet49/1/1-Ethernet49/2/1", "media_type": "25GBASE-CR"},
+        ]
+        assert inputs.model_dump(exclude_none=True)["interfaces"] == interfaces
+        expected: RawCatalogInput = {"anta.tests.interfaces": [{"VerifyInterfacesTransceiverType": {"interfaces": interfaces}}]}
+        dumped = catalog.dump()
+        assert json_loads(dumped.to_json()) == expected
+        assert safe_load(dumped.yaml()) == expected
+        reloaded = AntaCatalog.from_dict(expected)
+        reloaded_inputs = reloaded.tests[0].inputs
+        assert isinstance(reloaded_inputs, VerifyInterfacesTransceiverType.Input)
+        assert reloaded_inputs.expanded_interfaces == inputs.expanded_interfaces
+        assert reloaded.dump().to_json() == dumped.to_json()
 
 
 class TestAntaCatalogFile:

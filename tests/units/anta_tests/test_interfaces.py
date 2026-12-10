@@ -24,6 +24,7 @@ from anta.tests.interfaces import (
     VerifyInterfacesPFCCounters,
     VerifyInterfacesSpeed,
     VerifyInterfacesStatus,
+    VerifyInterfacesTransceiverType,
     VerifyInterfacesTridentCounters,
     VerifyInterfacesVoqAndEgressQueueDrops,
     VerifyInterfaceUtilization,
@@ -968,6 +969,16 @@ DATA: AntaUnitTestData = {
                     "result": AntaTestStatus.SUCCESS,
                     "description": "Interface: Port-Channel100",
                 },
+            ],
+        },
+    },
+    (VerifyInterfacesStatus, "success-spaced-hyphenated-prefix"): {
+        "eos_data": [{"interfaceDescriptions": {"Port-Channel5": {"interfaceStatus": "up", "description": "", "lineProtocolStatus": "up"}}}],
+        "inputs": {"interfaces": [{"name": "port-channel 5", "status": "up"}]},
+        "expected": {
+            "result": AntaTestStatus.SUCCESS,
+            "atomic_results": [
+                {"description": "Interface: Port-Channel5", "result": AntaTestStatus.SUCCESS},
             ],
         },
     },
@@ -6761,6 +6772,211 @@ DATA: AntaUnitTestData = {
             "messages": [
                 "Interface: Ethernet3/1/1 - Not found",
                 "Interface: Ethernet3/2/1 - Counters above threshold - Expected: <= 0 Actual RX PFC: 1 Actual TX PFC: 2",
+            ],
+        },
+    },
+    (VerifyInterfacesTransceiverType, "success"): {
+        "eos_data": [
+            {
+                "interfaces": {
+                    "Ethernet1": {"mediaType": "100GBASE-SR4"},
+                    "Ethernet2": {"mediaType": "100GBASE-SR4"},
+                    "Ethernet3": {"mediaType": "100GBASE-SR4"},
+                    "Ethernet4": {"mediaType": "40GBASE-SR4"},
+                    "Ethernet6": {"mediaType": "40GBASE-SR4"},
+                    "Ethernet49/1/1": {"mediaType": "25GBASE-LR"},
+                    "Ethernet49/1/2": {"mediaType": "25GBASE-LR"},
+                }
+            }
+        ],
+        "inputs": {
+            "interfaces": [
+                {"name": "Ethernet1-3", "media_type": "100GBASE-SR4"},
+                {"name": "et4,Ethernet6", "media_type": "40GBASE-SR4"},
+                {"name": "Ethernet49/1/1-2", "media_type": "25GBASE-LR"},
+            ]
+        },
+        "expected": {
+            "result": AntaTestStatus.SUCCESS,
+            "atomic_results": [
+                {"description": "Interface: Ethernet1", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet2", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet3", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet4", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet6", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet49/1/1", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet49/1/2", "result": AntaTestStatus.SUCCESS},
+            ],
+        },
+    },
+    (VerifyInterfacesTransceiverType, "success-described-range-and-single"): {
+        "eos_data": [
+            {
+                "interfaces": {
+                    "Ethernet1": {"mediaType": "100GBASE-SR4"},
+                    "Ethernet2": {"mediaType": "100GBASE-SR4"},
+                    "Ethernet3": {"mediaType": "25GBASE-SR"},
+                }
+            }
+        ],
+        "inputs": {
+            "interfaces": [
+                {"name": "ETHERNET1-2", "media_type": "100GBASE-SR4", "description": "uplink"},
+                {"name": "et3", "media_type": "25GBASE-SR"},
+            ]
+        },
+        "expected": {
+            "result": AntaTestStatus.SUCCESS,
+            "atomic_results": [
+                {"description": "Interface: Ethernet1 (uplink)", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet2 (uplink)", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet3", "result": AntaTestStatus.SUCCESS},
+            ],
+        },
+    },
+    (VerifyInterfacesTransceiverType, "success-non-dom-media-and-single-interface-optic"): {
+        "eos_data": [
+            {
+                "interfaces": {
+                    "Ethernet1": {"mediaType": "100GBASE-CR4"},
+                    "Ethernet2": {"mediaType": "25GBASE-CR"},
+                    "Ethernet3": {"mediaType": "10GBASE-T"},
+                    "Ethernet4": {"mediaType": "1000BASE-SX"},
+                    "Ethernet49": {"mediaType": "100GBASE-SR4"},
+                }
+            }
+        ],
+        "inputs": {
+            "interfaces": [
+                {"name": "Ethernet1", "media_type": "100GBASE-CR4"},
+                {"name": "Ethernet2", "media_type": "25GBASE-CR"},
+                {"name": "Ethernet3", "media_type": "10GBASE-T"},
+                {"name": "Ethernet4", "media_type": "1000BASE-SX"},
+                {"name": "et49", "media_type": "100GBASE-SR4"},
+            ]
+        },
+        "expected": {
+            "result": AntaTestStatus.SUCCESS,
+            "atomic_results": [
+                {"description": "Interface: Ethernet1", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet2", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet3", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet4", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet49", "result": AntaTestStatus.SUCCESS},
+            ],
+        },
+    },
+    (VerifyInterfacesTransceiverType, "failure-media-type-mismatch"): {
+        "eos_data": [
+            {
+                "interfaces": {
+                    "Ethernet1": {"mediaType": "100GBASE-SR4"},
+                    "Ethernet2": {"mediaType": "100GBASE-LR4"},
+                    "Ethernet3": {"mediaType": "40GBASE-SR4"},
+                }
+            }
+        ],
+        "inputs": {
+            "interfaces": [
+                {"name": "Ethernet1-3", "media_type": "100GBASE-SR4"},
+            ]
+        },
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": [
+                "Interface: Ethernet2 - Transceiver media type mismatch - Expected: 100GBASE-SR4 Actual: 100GBASE-LR4",
+                "Interface: Ethernet3 - Transceiver media type mismatch - Expected: 100GBASE-SR4 Actual: 40GBASE-SR4",
+            ],
+            "atomic_results": [
+                {"description": "Interface: Ethernet1", "result": AntaTestStatus.SUCCESS},
+                {
+                    "description": "Interface: Ethernet2",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": ["Transceiver media type mismatch - Expected: 100GBASE-SR4 Actual: 100GBASE-LR4"],
+                },
+                {
+                    "description": "Interface: Ethernet3",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": ["Transceiver media type mismatch - Expected: 100GBASE-SR4 Actual: 40GBASE-SR4"],
+                },
+            ],
+        },
+    },
+    (VerifyInterfacesTransceiverType, "failure-interface-not-found"): {
+        "eos_data": [
+            {
+                "interfaces": {
+                    "Ethernet1": {"mediaType": "100GBASE-SR4"},
+                }
+            }
+        ],
+        "inputs": {
+            "interfaces": [
+                {"name": "Ethernet1-3", "media_type": "100GBASE-SR4"},
+            ]
+        },
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": [
+                "Interface: Ethernet2 - Not found",
+                "Interface: Ethernet3 - Not found",
+            ],
+            "atomic_results": [
+                {"description": "Interface: Ethernet1", "result": AntaTestStatus.SUCCESS},
+                {"description": "Interface: Ethernet2", "result": AntaTestStatus.FAILURE, "messages": ["Not found"]},
+                {"description": "Interface: Ethernet3", "result": AntaTestStatus.FAILURE, "messages": ["Not found"]},
+            ],
+        },
+    },
+    (VerifyInterfacesTransceiverType, "failure-transceiver-not-found"): {
+        "eos_data": [
+            {
+                "interfaces": {
+                    "Ethernet1": {},
+                    "Ethernet2": {"mediaType": "100GBASE-SR4"},
+                }
+            }
+        ],
+        "inputs": {
+            "interfaces": [
+                {"name": "Ethernet1-2", "media_type": "100GBASE-SR4"},
+            ]
+        },
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": [
+                "Interface: Ethernet1 - Transceiver media type not found",
+            ],
+            "atomic_results": [
+                {"description": "Interface: Ethernet1", "result": AntaTestStatus.FAILURE, "messages": ["Transceiver media type not found"]},
+                {"description": "Interface: Ethernet2", "result": AntaTestStatus.SUCCESS},
+            ],
+        },
+    },
+    (VerifyInterfacesTransceiverType, "failure-transceiver-not-present"): {
+        "eos_data": [
+            {
+                "interfaces": {
+                    "Ethernet49": {"mediaType": "Not Present"},
+                    "Ethernet50": {"mediaType": "100GBASE-SR4"},
+                }
+            }
+        ],
+        "inputs": {
+            "interfaces": [
+                {"name": "Ethernet49-50", "media_type": "100GBASE-SR4"},
+            ]
+        },
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Interface: Ethernet49 - Transceiver media type mismatch - Expected: 100GBASE-SR4 Actual: Not Present"],
+            "atomic_results": [
+                {
+                    "description": "Interface: Ethernet49",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": ["Transceiver media type mismatch - Expected: 100GBASE-SR4 Actual: Not Present"],
+                },
+                {"description": "Interface: Ethernet50", "result": AntaTestStatus.SUCCESS},
             ],
         },
     },

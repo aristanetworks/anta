@@ -15,7 +15,16 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeVar
 from pydantic import Field, field_validator, model_validator
 from pydantic_extra_types.mac_address import MacAddress
 
-from anta.custom_types import DropPrecedence, EthernetInterface, Interface, InterfaceType, ManagementInterface, Percent, PortChannelInterface, PositiveInteger
+from anta.custom_types import (
+    DropPrecedence,
+    EthernetInterface,
+    Interface,
+    InterfaceType,
+    ManagementInterface,
+    Percent,
+    PortChannelInterface,
+    PositiveInteger,
+)
 from anta.decorators import skip_on_platforms
 from anta.input_models import interfaces as interface_models
 from anta.input_models.interfaces import InterfaceDetail, InterfaceState
@@ -2030,3 +2039,90 @@ class VerifyInterfacesECNCounters(AntaTest):
                     self.result.is_failure(
                         f"Interface: {interface} Queue: {queue} - Counters above threshold - Expected: <= {self.inputs.counters_threshold} Actual: {counter_value}"
                     )
+
+
+class VerifyInterfacesTransceiverType(AntaTest):
+    """Verifies that the installed transceivers on specified interfaces match the expected media type.
+
+    Supports ranges at each interface level (e.g., `Ethernet1-24`, `Ethernet49-52/1`, `Ethernet1-2/3-4/5-6.10-11`)
+    and endpoint ranges (e.g., `Ethernet1/1-Ethernet1/3`, `Ethernet49/1-52/1`).
+
+    Uses transceiver properties to support passive DACs, copper transceivers, and optics without DOM.
+
+    Expected Results
+    ----------------
+    * Success: The test will pass if all specified interfaces have transceivers with the expected media type.
+    * Failure: The test will fail if any interface is not found, or if the transceiver media type does not match the expected value.
+
+    Examples
+    --------
+    ```yaml
+    anta.tests.interfaces:
+      - VerifyInterfacesTransceiverType:
+          interfaces:
+            - name: Ethernet1-3
+              media_type: 100GBASE-SR4
+            - name: Ethernet4,6
+              media_type: 40GBASE-SR4
+            - name: Ethernet7
+              media_type: 25GBASE-SR
+            - name: Ethernet49/1-3
+              media_type: 25GBASE-LR
+            - name: et8-10
+              media_type: 100GBASE-SR4
+    ```
+    """
+
+    categories: ClassVar[list[str]] = ["interfaces"]
+    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command="show interfaces transceiver properties", revision=1)]
+    _atomic_support: ClassVar[bool] = True
+
+    class Input(AntaTest.Input):
+        """Input model for the VerifyInterfacesTransceiverType test."""
+
+        interfaces: list[interface_models.InterfaceTransceiver]
+        """List of Ethernet interfaces and their expected transceiver media types.
+
+        Ranges must not expand to the same interface more than once.
+        """
+
+        @field_validator("interfaces")
+        @classmethod
+        def validate_overlapping_interfaces(cls, interfaces: list[interface_models.InterfaceTransceiver]) -> list[interface_models.InterfaceTransceiver]:
+            """Reject duplicate normalized interfaces, including overlapping ranges."""
+            seen: set[str] = set()
+            for interface in interfaces:
+                for interface_name in interface.expanded_interfaces:
+                    if interface_name in seen:
+                        msg = f"Interface: {interface_name} - Specified more than once after range expansion"
+                        raise ValueError(msg)
+                    seen.add(interface_name)
+            return interfaces
+
+        @property
+        def expanded_interfaces(self) -> list[interface_models.InterfaceTransceiver]:
+            """Return individual interface entries without modifying the stored ranges."""
+            return [interface.model_copy(update={"name": interface_name}) for interface in self.interfaces for interface_name in interface.expanded_interfaces]
+
+    @skip_on_platforms(["cEOSLab", "vEOS-lab", "cEOSCloudLab", "vEOS"])
+    @AntaTest.anta_test
+    def test(self) -> None:
+        """Main test function for VerifyInterfacesTransceiverType."""
+        self.result.is_success()
+        interfaces_data = self.instance_commands[0].json_output["interfaces"]
+
+        for interface in self.inputs.expanded_interfaces:
+            result = self.result.add(description=str(interface), status=AntaTestStatus.SUCCESS)
+
+            intf_data = interfaces_data.get(interface.name)
+            if intf_data is None:
+                result.is_failure("Not found")
+                continue
+
+            actual_media_type = intf_data.get("mediaType")
+            if actual_media_type is None:
+                result.is_failure("Transceiver media type not found")
+                continue
+
+            if actual_media_type != interface.media_type:
+                result.is_failure(f"Transceiver media type mismatch - Expected: {interface.media_type} Actual: {actual_media_type}")
