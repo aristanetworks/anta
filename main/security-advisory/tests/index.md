@@ -2,6 +2,41 @@ This page documents each security advisory test currently implemented in ANTA. S
 
 Each test’s expected results use the advisory assessment states described in [Security Advisory Reports](<../reports/index.md#interpret-results>). Standard ANTA test statuses map these states as follows: Not Affected and Mitigated are success, Affected and Inconclusive are failure, and Error is error.
 
+## SA231
+
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
+
+> [!WARNING]
+>
+> **Preview**
+>
+> Input models and behavior may change between minor releases without a deprecation notice.
+
+Verify whether the device is impacted by Security Advisory 0231.
+
+**Expected Results**
+
+- Not Affected: EOS is outside an issue’s scope or a necessary HTTP/HTTPS/TLS prerequisite is absent.
+- Affected: Affected EOS satisfies an issue’s feature conditions without a verified applicable persistent hotfix.
+- Mitigated: An applicable SA231 hotfix is installed without errors, present in storage, and enabled for boot.
+- Error: Required EOS metadata, HTTP state, or applicable hotfix evidence cannot be determined reliably.
+
+> [!NOTE]
+>
+> **Notes**
+>
+> All EOS platforms are in scope, including CloudEOS, AWE, cEOS-lab, and vEOS-lab. Other products in the advisory are outside this test’s scope. Each of CVE-2026-123007, CVE-2026-123633, and CVE-2026-118899 receives its own atomic result.
+>
+> The HTTP/2 issues require an HTTP or HTTPS network listener and at least one service in the same VRF. Services are not limited to eAPI. The TLS issue requires a network HTTPS listener allowing TLSv1.3; it does not depend on the service name. Both checks use the observed running state, as specified by the advisory. Loopback-only HTTP and Unix sockets do not establish network exposure. An empty native VRF mapping proves no listeners, while missing or malformed required fields produce Error. TLS support is read from the explicit allowed protocol list; defaults are never guessed from omitted output.
+>
+> ACL restrictions and external reachability are not assessed and cannot soften Affected to Inconclusive or Mitigated. Collection is limited to structured show commands; no configuration, Bash, exploit traffic, or package installation is performed.
+>
+> Revision 1.1 publishes no fixed EOS release. Affected trains remain open-ended under the advisory version policy, preserving 4.33.2F for the HTTP/2 issues and 4.32 for the TLS issue. This does not establish that every later patch contains the vulnerability. Hotfix applicability is separately limited by both the SA’s release maxima and the verified SWIX manifest. The manifest starts at 4.33.3 despite the SA naming 4.33.2; hotfix presence is not credited on 4.32, 4.33.0 through 4.33.2, or beyond its supported releases.
+
+> [!NOTE]
+>
+> **Security advisory: [Security Advisory 0231](<https://www.arista.com/en/support/advisories-notices/security-advisory/25277-security-advisory-0231>)**
+
 ## SA229
 
 ![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)

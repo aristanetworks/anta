@@ -2141,6 +2141,18 @@
       
         <!-- Courtesy of https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
 <li class="md-nav__item">
+    <a href="#anta.tests.advisories.SA231" class="md-nav__link">
+      <span class="md-ellipsis">
+        SA231
+      </span>
+    </a>
+
+    <!-- Table of contents list -->
+    
+  </li>
+      
+        <!-- Courtesy of https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
     <a href="#anta.tests.advisories.SA229" class="md-nav__link">
       <span class="md-ellipsis">
         SA229
@@ -3787,6 +3799,18 @@
       
         <!-- Courtesy of https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
 <li class="md-nav__item">
+    <a href="#anta.tests.advisories.SA231" class="md-nav__link">
+      <span class="md-ellipsis">
+        SA231
+      </span>
+    </a>
+
+    <!-- Table of contents list -->
+    
+  </li>
+      
+        <!-- Courtesy of https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
     <a href="#anta.tests.advisories.SA229" class="md-nav__link">
       <span class="md-ellipsis">
         SA229
@@ -4636,6 +4660,93 @@ Affected and Inconclusive are failure, and Error is error.</p>
 
 
 
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="anta.tests.advisories.SA231" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">SA231</span>
+
+
+<a href="#anta.tests.advisories.SA231" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+<img alt="Preview badge" src="https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto">
+<div class="admonition warning">
+<p class="admonition-title">Preview</p>
+<p>Input models and behavior may change between minor releases without a deprecation notice.</p>
+</div>
+
+
+
+        <p>Verify whether the device is impacted by Security Advisory 0231.</p>
+
+
+<details class="expected-results" open>
+  <summary>Expected Results</summary>
+  <ul>
+<li>Not Affected: EOS is outside an issue&rsquo;s scope or a necessary HTTP/HTTPS/TLS prerequisite is absent.</li>
+<li>Affected: Affected EOS satisfies an issue&rsquo;s feature conditions without a verified applicable persistent hotfix.</li>
+<li>Mitigated: An applicable SA231 hotfix is installed without errors, present in storage, and enabled for boot.</li>
+<li>Error: Required EOS metadata, HTTP state, or applicable hotfix evidence cannot be determined reliably.</li>
+</ul>
+</details>
+
+<details class="note" open>
+  <summary>Notes</summary>
+  <p>All EOS platforms are in scope, including CloudEOS, AWE, cEOS-lab, and vEOS-lab. Other products in the advisory are outside this test&rsquo;s scope.
+Each of CVE-2026-123007, CVE-2026-123633, and CVE-2026-118899 receives its own atomic result.</p>
+<p>The HTTP/2 issues require an HTTP or HTTPS network listener and at least one service in the same VRF. Services are not limited to eAPI.
+The TLS issue requires a network HTTPS listener allowing TLSv1.3; it does not depend on the service name. Both checks use the observed
+running state, as specified by the advisory. Loopback-only HTTP and Unix sockets do not establish network exposure. An empty native VRF
+mapping proves no listeners, while missing or malformed required fields produce Error.
+TLS support is read from the explicit allowed protocol list; defaults are never guessed from omitted output.</p>
+<p>ACL restrictions and external reachability are not assessed and cannot soften Affected to Inconclusive or Mitigated.
+Collection is limited to structured show commands; no configuration, Bash, exploit traffic, or package installation is performed.</p>
+<p>Revision 1.1 publishes no fixed EOS release. Affected trains remain open-ended under the advisory version policy, preserving 4.33.2F
+for the HTTP/2 issues and 4.32 for the TLS issue. This does not establish that every later patch contains the vulnerability.
+Hotfix applicability is separately limited by both the SA&rsquo;s release maxima and the verified SWIX manifest. The manifest starts at
+4.33.3 despite the SA naming 4.33.2; hotfix presence is not credited on 4.32, 4.33.0 through 4.33.2, or beyond its supported releases.</p>
+</details>
+
+
+<div class="admonition security-advisory">
+  <p class="admonition-title">Security advisory: <a href="https://www.arista.com/en/support/advisories-notices/security-advisory/25277-security-advisory-0231">Security Advisory 0231</a></p>
+</div>
+
+
+
+
+
+
+
+
+
+  
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-class">
 
@@ -9225,7 +9336,7 @@ rule out exposure. Because the trace branch cannot be excluded, accounting state
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 15:25:50 UTC">December 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 18:47:37 UTC">December 10, 2026</span>
   </span>
 
     
