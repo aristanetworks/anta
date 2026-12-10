@@ -116,7 +116,7 @@ repos:
         language: python
         additional_dependencies:
           - anta[cli]
-          - pydantic-settings==2.16.3
+          - pydantic-settings==2.16.4
       - id: doc-snippets
         name: Generate doc snippets
         entry: >-
@@ -130,4 +130,4 @@ repos:
           - anta[cli]
           # Keep generated CLI snippets stable with Click's optional subcommand rendering.
           - click~=8.5.1
-          - pydantic-settings==2.16.3
+          - pydantic-settings==2.16.4
