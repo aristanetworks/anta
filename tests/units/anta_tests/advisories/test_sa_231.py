@@ -280,7 +280,7 @@ async def test_http2_introduction_does_not_exclude_tls_cve() -> None:
 def test_metadata_registration_and_native_commands() -> None:
     """Expose the advisory through the catalog with the verified native commands."""
     assert ADVISORY.sa_number == "0231"
-    assert ADVISORY.last_updated == date(2026, 12, 3)
+    assert ADVISORY.last_updated == date(2026, 12, 9)
     assert tuple(v.id for v in ADVISORY.vulnerabilities) == IDS
     assert FIXED_RELEASES == ()
     assert SA231 in _ADVISORY_TESTS

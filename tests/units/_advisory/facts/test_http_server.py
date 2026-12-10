@@ -251,3 +251,14 @@ def test_running_http_listener_survives_invalid_https_state() -> None:
     output["vrfs"]["default"]["httpsServer"] = None
     assert observe_state(HttpServerServicesFact, output) is FeatureState.ENABLED
     assert isinstance(observe(HttpsTls13Fact, output), UnavailableFact)
+
+
+@pytest.mark.parametrize("services", [None, "http-commands", [""], ["   "], [None]])
+def test_malformed_services_is_unavailable(services: object) -> None:
+    """Reject malformed services metadata without affecting TLS evaluation."""
+    output = deepcopy(HTTP_SERVER)
+    output["vrfs"]["default"]["services"] = services
+    fact = observe(HttpServerServicesFact, output)
+    assert isinstance(fact, UnavailableFact)
+    assert fact.problem is FactProblemKind.MALFORMED
+    assert observe_state(HttpsTls13Fact, output) is FeatureState.ENABLED

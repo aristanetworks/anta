@@ -56,7 +56,7 @@ HOTFIX_VERSION_MATRIX = (
 
 ADVISORY = _AdvisoryMetadata(
     sa_number="0231",
-    last_updated=date(2026, 12, 3),
+    last_updated=date(2026, 12, 9),
     title="Security Advisory 0231",
     vulnerabilities=(
         _AdvisoryVulnerability(
@@ -152,7 +152,7 @@ class SA231(OptionalCommandsMixin, _AntaAdvisoryTest):
     ACL restrictions and external reachability are not assessed and cannot soften Affected to Inconclusive or Mitigated.
     Collection is limited to structured show commands; no configuration, Bash, exploit traffic, or package installation is performed.
 
-    Revision 1.0 publishes no fixed EOS release. Affected trains remain open-ended under the advisory version policy, preserving 4.33.2F
+    Revision 1.1 publishes no fixed EOS release. Affected trains remain open-ended under the advisory version policy, preserving 4.33.2F
     for the HTTP/2 issues and 4.32 for the TLS issue. This does not establish that every later patch contains the vulnerability.
     Hotfix applicability is separately limited by both the SA's release maxima and the verified SWIX manifest. The manifest starts at
     4.33.3 despite the SA naming 4.33.2; hotfix presence is not credited on 4.32, 4.33.0 through 4.33.2, or beyond its supported releases.
