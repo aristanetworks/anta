@@ -2,6 +2,40 @@ This page documents each security advisory test currently implemented in ANTA. S
 
 Each test’s expected results use the advisory assessment states described in [Security Advisory Reports](<../reports/index.md#interpret-results>). Standard ANTA test statuses map these states as follows: Not Affected and Mitigated are success, Affected and Inconclusive are failure, and Error is error.
 
+## SA229
+
+![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
+
+> [!WARNING]
+>
+> **Preview**
+>
+> Input models and behavior may change between minor releases without a deprecation notice.
+
+Verify whether the device is impacted by Security Advisory 0229 (NoisyTCP).
+
+**Expected Results**
+
+- Not Affected: EOS or the platform is outside scope, including EOS before 4.21.3F and CloudEOS or AWE platforms.
+- Affected: EOS and the platform are in scope, regardless of workaround application.
+- Error: Required EOS or platform metadata cannot be determined reliably.
+
+> [!NOTE]
+>
+> **Notes**
+>
+> EOS exposure requires no configurable feature prerequisite. Assessment uses software and platform identity; idle services, down interfaces, TCP reachability, and absence of crash indicators do not establish safety. The test assesses exposure and does not detect exploitation. Non-EOS products covered by the advisory are outside its scope.
+>
+> The 7010, 7150, 7160, 7050X, 7050X2, 7250X, 7280E/7280SE, 7289R3A, 7500E, and 7720R4 families are conservatively included as presumed omissions from the advisory’s affected-platform list. They remain subject to the affected EOS version range; their inclusion does not establish independently verified hardware impact.
+>
+> The event-handler workaround and effective receive-queue settings are not assessed. An in-scope device is reported as Affected regardless of workaround application. This conservative coverage limit does not imply that the workaround is ineffective. Assessment uses refreshed device metadata and collects no additional commands. Consult the advisory to apply and verify the workaround.
+>
+> Revision 1.4 publishes no fixed EOS releases or hotfix. Following the advisory software-version policy, affected trains from 4.21 through 4.37 remain open-ended until fixed releases are published, while preserving the 4.21.3F introduction boundary. Later patches and hotfixes in those trains are conservatively reported as Affected even when they exceed the listed maxima. This policy does not establish that every later release contains the vulnerability. Remediation recommends a fixed release when one is published; consult the advisory for the current workaround and its management-interface disruption warning.
+
+> [!NOTE]
+>
+> **Security advisory: [Security Advisory 0229](<https://www.arista.com/en/support/advisories-notices/security-advisory/25220-security-advisory-0229>)**
+
 ## SA225
 
 ![Preview badge](<https://img.shields.io/badge/PREVIEW-blue?style=flat&logoSize=auto>)
