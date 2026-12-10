@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 
 import pytest
+from pydantic import TypeAdapter, ValidationError
 
 from anta.custom_types import (
     REGEXP_ETHERNET_INTERFACE,
@@ -22,6 +23,7 @@ from anta.custom_types import (
     REGEXP_TYPE_EOS_INTERFACE,
     REGEXP_TYPE_HOSTNAME,
     REGEXP_TYPE_VXLAN_SRC_INTERFACE,
+    EthernetInterfaceRange,
     aaa_group_prefix,
     bgp_multiprotocol_capabilities_abbreviations,
     convert_reload_cause,
@@ -335,6 +337,25 @@ def test_invalid_convert_reload_cause(str_input: str) -> None:
         pytest.param("et1-3", ["Ethernet1", "Ethernet2", "Ethernet3"], id="abbreviation-range"),
         pytest.param("eth1-eth3", ["Ethernet1", "Ethernet2", "Ethernet3"], id="repeated-prefix-range"),
         pytest.param("Ethernet1/1-2", ["Ethernet1/1", "Ethernet1/2"], id="multi-level-slot"),
+        pytest.param("Ethernet1/1-Ethernet1/3", ["Ethernet1/1", "Ethernet1/2", "Ethernet1/3"], id="full-port-endpoints"),
+        pytest.param("Ethernet49-52/1", ["Ethernet49/1", "Ethernet50/1", "Ethernet51/1", "Ethernet52/1"], id="module-range"),
+        pytest.param("Ethernet49/1-52/1", ["Ethernet49/1", "Ethernet50/1", "Ethernet51/1", "Ethernet52/1"], id="module-endpoints"),
+        pytest.param("et49/1-Eth52/1", ["Ethernet49/1", "Ethernet50/1", "Ethernet51/1", "Ethernet52/1"], id="mixed-endpoint-aliases"),
+        pytest.param("Ethernet1/2-3/4", ["Ethernet1/2/4", "Ethernet1/3/4"], id="parent-range"),
+        pytest.param("Ethernet1/1/1-Ethernet1/2/1", ["Ethernet1/1/1", "Ethernet1/2/1"], id="full-parent-endpoints"),
+        pytest.param(
+            "Ethernet1-2/3-4/5-6",
+            ["Ethernet1/3/5", "Ethernet1/3/6", "Ethernet1/4/5", "Ethernet1/4/6", "Ethernet2/3/5", "Ethernet2/3/6", "Ethernet2/4/5", "Ethernet2/4/6"],
+            id="module-parent-port-product",
+        ),
+        pytest.param(
+            "Ethernet1/1-2.10-11",
+            ["Ethernet1/1.10", "Ethernet1/1.11", "Ethernet1/2.10", "Ethernet1/2.11"],
+            id="port-subinterface-product",
+        ),
+        pytest.param("Ethernet1.10-Ethernet1.12", ["Ethernet1.10", "Ethernet1.11", "Ethernet1.12"], id="full-subinterface-endpoints"),
+        pytest.param("Ethernet1/1-Ethernet1/3,5", ["Ethernet1/1", "Ethernet1/2", "Ethernet1/3", "Ethernet1/5"], id="inherit-endpoint-slots"),
+        pytest.param("Ethernet1-2/3,5", ["Ethernet1/3", "Ethernet2/3", "Ethernet1/5", "Ethernet2/5"], id="inherit-ranged-slots"),
         pytest.param("Ethernet1/1-2,5", ["Ethernet1/1", "Ethernet1/2", "Ethernet1/5"], id="inherit-slots-without-prefix"),
         pytest.param("Ethernet1/1,2/5", ["Ethernet1/1", "Ethernet2/5"], id="explicit-slots-without-prefix"),
         pytest.param("Ethernet1/1,Ethernet5,6", ["Ethernet1/1", "Ethernet5", "Ethernet6"], id="same-prefix-resets-slots"),
@@ -355,10 +376,106 @@ def test_expand_interface_range_valid(pattern: str, expected: list[str]) -> None
         pytest.param("1-3", r"Invalid interface pattern: 1-3", id="no-prefix"),
         pytest.param("Ethernet3-1", r"Reverse range not supported: Ethernet3-1 \(start 3 > end 1\)", id="reverse-range"),
         pytest.param("Ethernet1-1001", r"Range too large \(>1000\): Ethernet1-1001 \(1001 items\)", id="oversized-range"),
+        pytest.param(
+            "Ethernet1-1000,1001-2000",
+            r"Range too large \(>1000\): Ethernet1-1000,1001-2000 \(2000 items\)",
+            id="oversized-combined-ranges",
+        ),
+        pytest.param(
+            "Ethernet1-1000,1001",
+            r"Range too large \(>1000\): Ethernet1-1000,1001 \(1001 items\)",
+            id="range-plus-single-exceeds-limit",
+        ),
         pytest.param("Ethernet1.15-10", r"Reverse range not supported: Ethernet1.15-10 \(start 15 > end 10\)", id="reverse-subinterface-range"),
+        pytest.param("Ethernet52-49/1", "Reverse range not supported", id="reversed-module-range"),
+        pytest.param("Ethernet1/4-3/5", "Reverse range not supported", id="reversed-parent-range"),
+        pytest.param("Ethernet1/2/4-3", "Reverse range not supported", id="reversed-port-range"),
+        pytest.param("Ethernet1-2/3.12-10", "Reverse range not supported", id="reversed-subinterface-product"),
+        pytest.param("Ethernet52/1-Ethernet49/1", "Reverse range not supported", id="reversed-endpoints"),
+        pytest.param("Ethernet1/1-Ethernet1", "Invalid interface pattern", id="mismatched-endpoint-depth"),
+        pytest.param("Ethernet1/1-Loopback1/3", "Invalid interface pattern", id="mismatched-endpoint-prefix"),
+        pytest.param("Ethernet1/1-Ethernet1/3garbage", "Invalid interface pattern", id="trailing-endpoint-garbage"),
+        pytest.param("Ethernet1/1-2/3-4/5", "Invalid interface pattern", id="too-many-hierarchy-levels"),
+        pytest.param("Ethernet1,", "Invalid interface pattern", id="trailing-comma"),
+        pytest.param("Ethernet1,,2", "Invalid interface pattern", id="empty-segment"),
+        pytest.param("Ethernet1//2-3", "Invalid interface pattern", id="malformed-slots"),
+        pytest.param("Ethernet1-1000/1-1000", r"Range too large \(>1000\): .* \(1000000 items\)", id="oversized-cartesian-product"),
+        pytest.param("Ethernet1-10/1-10/1-10.1-2", r"Range too large \(>1000\): .* \(2000 items\)", id="oversized-four-level-product"),
     ],
 )
 def test_expand_interface_range_invalid(pattern: str, error_match: str) -> None:
     """Test expand_interface_range with invalid patterns."""
     with pytest.raises(ValueError, match=error_match):
         expand_interface_range(pattern)
+
+
+@pytest.mark.parametrize(
+    ("pattern", "max_range_size", "expected"),
+    [
+        pytest.param("Ethernet1-2,3", 3, ["Ethernet1", "Ethernet2", "Ethernet3"], id="range-and-single"),
+        pytest.param("Ethernet1,2,3", 3, ["Ethernet1", "Ethernet2", "Ethernet3"], id="singles"),
+        pytest.param("Ethernet1.1-2,Ethernet2.1", 3, ["Ethernet1.1", "Ethernet1.2", "Ethernet2.1"], id="subinterfaces"),
+        pytest.param("Ethernet1-2/3-4", 4, ["Ethernet1/3", "Ethernet1/4", "Ethernet2/3", "Ethernet2/4"], id="cartesian-product"),
+    ],
+)
+def test_expand_interface_range_at_total_limit(pattern: str, max_range_size: int, expected: list[str]) -> None:
+    """Allow a combined expansion exactly equal to a custom maximum."""
+    assert expand_interface_range(pattern, max_range_size=max_range_size) == expected
+
+
+@pytest.mark.parametrize(
+    "pattern",
+    [
+        pytest.param("Ethernet1-2,3-4", id="ranges"),
+        pytest.param("Ethernet1,2,3,4", id="singles"),
+        pytest.param("Ethernet1.1-2,Ethernet2.1-2", id="subinterfaces"),
+        pytest.param("Ethernet1-2,Ethernet2/1-2", id="mixed-ranges"),
+        pytest.param("Ethernet1-2/3-4", id="cartesian-product"),
+        pytest.param("Ethernet1-2/3,Ethernet4/1-2", id="product-and-comma-segment"),
+    ],
+)
+def test_expand_interface_range_exceeds_total_limit(pattern: str) -> None:
+    """Reject combined expansions above a custom maximum even when each segment fits."""
+    with pytest.raises(ValueError, match=r"Range too large \(>3\): .* \(4 items\)"):
+        expand_interface_range(pattern, max_range_size=3)
+
+
+class TestEthernetInterfaceRange:
+    """Test anta.custom_types.EthernetInterfaceRange."""
+
+    adapter = TypeAdapter(EthernetInterfaceRange)
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            ("et1", "Ethernet1"),
+            ("ETHERNET1", "Ethernet1"),
+            ("eth1-eth3", "Ethernet1-3"),
+            ("Ethernet1-1", "Ethernet1-1"),
+            ("Ethernet1-3,eth5,7-8", "Ethernet1-3,Ethernet5,7-8"),
+            ("et1/1-ETH1/3", "Ethernet1/1-Ethernet1/3"),
+            ("et49/1-52/1", "Ethernet49/1-52/1"),
+            ("Ethernet1-2/3-4/5-6.10-11", "Ethernet1-2/3-4/5-6.10-11"),
+            (" et1-2, eth4 ", "Ethernet1-2,Ethernet4"),
+        ],
+    )
+    def test_valid(self, value: str, expected: str) -> None:
+        """Normalize the range string without expanding its stored representation."""
+        assert self.adapter.validate_python(value) == expected
+
+    @pytest.mark.parametrize(
+        ("value", "error_match"),
+        [
+            pytest.param("", "Invalid interface pattern", id="empty"),
+            pytest.param("Ethernet3-1", "Reverse range not supported", id="reversed-range"),
+            pytest.param("Ethernet1-1000,1001-2000", "Range too large", id="oversized-combined-ranges"),
+            pytest.param("Ethernet1/1-Ethernet1/3garbage", "Invalid interface pattern", id="trailing-endpoint-garbage"),
+            pytest.param("Loopback1", "String should match pattern", id="non-ethernet-single"),
+            pytest.param("Ethernet1,Loopback2", "String should match pattern", id="mixed-interface-types"),
+            pytest.param(["Ethernet3-1"], "Input should be a valid string", id="reversed-range-in-list"),
+        ],
+    )
+    def test_invalid(self, value: object, error_match: str) -> None:
+        """Reject malformed syntax, non-Ethernet interfaces and non-string input."""
+        with pytest.raises(ValidationError, match=error_match):
+            self.adapter.validate_python(value)

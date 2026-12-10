@@ -9,9 +9,9 @@ from ipaddress import IPv4Interface
 from typing import Any, Literal
 from warnings import warn
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
-from anta.custom_types import Interface, InterfaceRange, PortChannelInterface, expand_interface_range
+from anta.custom_types import EthernetInterfaceRange, Interface, PortChannelInterface, expand_normalized_pattern
 
 
 class InterfaceState(BaseModel):
@@ -21,11 +21,8 @@ class InterfaceState(BaseModel):
     """
 
     model_config = ConfigDict(extra="forbid")
-    name: InterfaceRange | Interface
-    """Interface name or range pattern (e.g., 'Ethernet1', 'Ethernet1-3', 'et1-3', 'Ethernet1,et2').
-
-    Range patterns are expanded to a list of interface names by the InterfaceRange validator.
-    """
+    name: Interface
+    """Interface to validate."""
     description: str | None = None
     """Optional metadata describing the interface. Used for reporting."""
     status: Literal["up", "down", "adminDown"] | None = None
@@ -55,32 +52,6 @@ class InterfaceState(BaseModel):
     """The speed of the interface in Gigabits per second. Valid range is 1 to 1000. Required field in the `VerifyInterfacesSpeed` test."""
     lanes: int | None = Field(default=None, ge=1, le=8)
     """The number of lanes in the interface. Valid range is 1 to 8. Can be provided in the `VerifyInterfacesSpeed` test."""
-    media_type: str | None = None
-    """Expected transceiver media type (e.g., '100GBASE-SR4'). Required for the `VerifyInterfacesTransceiverType` test."""
-
-    @field_validator("name", mode="before")
-    @classmethod
-    def validate_name_range(cls, value: object) -> object:
-        """Expand range-like strings before scalar autocomplete can discard invalid syntax."""
-        if isinstance(value, str) and ("," in value or "-" in value):
-            expanded = expand_interface_range(value)
-            return expanded if len(expanded) > 1 else expanded[0]
-        return value
-
-    def expand(self) -> list[InterfaceState]:
-        """Return one InterfaceState per interface name, expanding range names into individual entries.
-
-        Examples
-        --------
-        >>> interface = InterfaceState(name="Ethernet1-3", media_type="100GBASE-SR4")
-        >>> [entry.name for entry in interface.expand()]
-        ['Ethernet1', 'Ethernet2', 'Ethernet3']
-        """
-        if isinstance(self.name, list):
-            # Clone this entry for each interface, replacing only the name field
-            return [self.model_copy(update={"name": interface_name}) for interface_name in self.name]
-        # Single interface: no expansion needed
-        return [self]
 
     def __str__(self) -> str:
         """Return a human-readable string representation of the InterfaceState for reporting.
@@ -114,3 +85,33 @@ class InterfaceDetail(InterfaceState):  # pragma: no cover
             stacklevel=2,
         )
         super().__init__(**data)
+
+
+class InterfaceTransceiver(BaseModel):
+    """Model for an Ethernet interface or range and its expected transceiver media type."""
+
+    model_config = ConfigDict(extra="forbid")
+    name: EthernetInterfaceRange
+    """Ethernet interface name or range pattern (e.g., 'Ethernet1', 'et1-3', 'Ethernet1/1-3,5')."""
+    media_type: str
+    """Expected transceiver media type (e.g., '100GBASE-SR4')."""
+    description: str | None = None
+    """Optional metadata describing the interfaces. Used for reporting."""
+
+    @property
+    def expanded_interfaces(self) -> list[str]:
+        """Return the normalized Ethernet interface names from the validated range."""
+        return expand_normalized_pattern(self.name)
+
+    def __str__(self) -> str:
+        """Return a human-readable string representation of the InterfaceTransceiver for reporting.
+
+        Examples
+        --------
+        - Interface: Ethernet1
+        - Interface: Ethernet1 (uplink)
+        """
+        base_string = f"Interface: {self.name}"
+        if self.description is not None:
+            base_string += f" ({self.description})"
+        return base_string

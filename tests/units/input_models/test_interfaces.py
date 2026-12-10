@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 import pytest
 from pydantic import ValidationError
 
-from anta.input_models.interfaces import InterfaceState
+from anta.input_models.interfaces import InterfaceState, InterfaceTransceiver
 from anta.tests.interfaces import (
     VerifyInterfaceIPv4,
     VerifyInterfacesBER,
@@ -47,21 +47,19 @@ class TestInterfaceState:
         assert str(InterfaceState(name=name, portchannel=portchannel, description=description)) == expected
 
     @pytest.mark.parametrize(
-        "model_params",
+        ("name", "expected"),
         [
-            pytest.param({"name": "Ethernet1"}, id="single-interface"),
-            pytest.param({"name": "et1"}, id="single-abbreviation"),
-            pytest.param({"name": "Port-Channel1"}, id="hyphenated-prefix"),
-            pytest.param({"name": "Ethernet1-3", "media_type": "100GBASE-SR4"}, id="range"),
-            pytest.param({"name": "et1-3", "media_type": "100GBASE-SR4"}, id="abbreviated-range"),
-            pytest.param({"name": "et1,po2", "media_type": "40GBASE-SR4"}, id="comma-separated-abbreviations"),
-            pytest.param({"name": ["Ethernet1", "Ethernet2"]}, id="pre-expanded-list"),
-            pytest.param({"name": ["Ethernet1"]}, id="single-element-list"),
+            pytest.param("Ethernet1", "Ethernet1", id="single-interface"),
+            pytest.param("et1", "Ethernet1", id="single-abbreviation"),
+            pytest.param("Port-Channel1", "Port-Channel1", id="hyphenated-prefix"),
+            pytest.param("port-channel 5", "Port-Channel5", id="hyphenated-prefix-with-space"),
+            pytest.param("Po 5", "Port-Channel5", id="abbreviated-prefix-with-space"),
+            pytest.param("Port-Channel5", "Port-Channel5", id="hyphenated-prefix-without-space"),
         ],
     )
-    def test_valid(self, model_params: dict) -> None:
-        """Test InterfaceState valid inputs — single names, abbreviations, range patterns, and pre-expanded lists."""
-        InterfaceState.model_validate(model_params)
+    def test_valid(self, name: str, expected: str) -> None:
+        """Test InterfaceState keeps single normalized interface names for existing tests."""
+        assert InterfaceState(name=name).name == expected
 
     @pytest.mark.parametrize(
         ("model_params", "error_match"),
@@ -73,8 +71,13 @@ class TestInterfaceState:
             ),
             pytest.param(
                 {"name": []},
-                r"List should have at least 1 item",
+                r"Expected str, got list",
                 id="empty-name-list",
+            ),
+            pytest.param(
+                {"name": ["Ethernet1", "Ethernet2"]},
+                r"Expected str, got list",
+                id="name-list",
             ),
             pytest.param(
                 {"name": "Ethernet1", "interface_range": "Ethernet2-3", "media_type": "100GBASE-SR4"},
@@ -82,9 +85,14 @@ class TestInterfaceState:
                 id="extra-interface-range-field",
             ),
             pytest.param(
-                {"name": "GigabitEthernet1-3", "media_type": "100GBASE-SR4"},
+                {"name": "Ethernet1", "media_type": "100GBASE-SR4"},
+                r"Extra inputs are not permitted",
+                id="transceiver-field",
+            ),
+            pytest.param(
+                {"name": "GigabitEthernet1"},
                 r"String should match pattern",
-                id="range-with-unsupported-interface-type",
+                id="unsupported-interface-type",
             ),
             pytest.param(
                 {"name": "abc"},
@@ -97,44 +105,6 @@ class TestInterfaceState:
         """Test InterfaceState rejects missing required fields, unknown extra fields, and invalid EOS interface types."""
         with pytest.raises(ValidationError, match=error_match):
             InterfaceState.model_validate(model_params)
-
-    @pytest.mark.parametrize(
-        ("model_params", "expected_names"),
-        [
-            pytest.param({"name": "Ethernet1"}, ["Ethernet1"], id="single-returns-self"),
-            pytest.param({"name": "Ethernet1-3"}, ["Ethernet1", "Ethernet2", "Ethernet3"], id="range-expands"),
-            pytest.param({"name": "et1-2"}, ["Ethernet1", "Ethernet2"], id="abbreviated-range-expands-and-normalizes"),
-            pytest.param({"name": "Ethernet1,et2"}, ["Ethernet1", "Ethernet2"], id="comma-separated-expands"),
-        ],
-    )
-    def test_expand(self, model_params: dict, expected_names: list[str]) -> None:
-        """Test InterfaceState.expand() yields individual str-named entries for every input shape."""
-        interface = InterfaceState.model_validate(model_params)
-        expanded = interface.expand()
-        assert [e.name for e in expanded] == expected_names
-        assert all(isinstance(e.name, str) for e in expanded), "Every expanded entry must have a str name"
-
-
-@pytest.mark.parametrize("model", [InterfaceState, VerifyInterfacesTransceiverType.Input])
-@pytest.mark.parametrize(
-    ("name", "error_match"),
-    [
-        pytest.param("Ethernet3-1", "Reverse range not supported", id="reversed-range"),
-        pytest.param("Ethernet1-1001", "Range too large", id="oversized-range"),
-        pytest.param("Ethernet1,garbage", "Invalid interface pattern", id="invalid-list-entry"),
-        pytest.param("Ethernet1,", "Invalid interface pattern", id="trailing-comma"),
-        pytest.param("Ethernet1-", "Invalid interface pattern", id="missing-range-end"),
-        pytest.param("Ethernet1.15-10", "Reverse range not supported", id="reversed-subinterface-range"),
-        pytest.param("Ethernet1//2-3", "Invalid interface pattern", id="malformed-slots"),
-        pytest.param("garbage", "Could not parse interface ID", id="unparseable-name"),
-    ],
-)
-def test_reject_invalid_name_range(model: type, name: str, error_match: str) -> None:
-    """Reject invalid ranges before the union can fall back to scalar autocomplete."""
-    interface = {"name": name, "media_type": "100GBASE-SR4"}
-    inputs = interface if model is InterfaceState else {"interfaces": [interface]}
-    with pytest.raises(ValidationError, match=error_match):
-        model.model_validate(inputs)
 
 
 class TestVerifyInterfacesStatusInput:
@@ -363,59 +333,102 @@ class TestVerifyInterfacesEgressQueueDropsInput:
             VerifyInterfacesEgressQueueDrops.Input(interfaces=interfaces, ignored_interfaces=ignored_interfaces)
 
 
-class TestVerifyInterfacesTransceiverTypeInput:
-    """Test anta.tests.interfaces.VerifyInterfacesTransceiverType.Input."""
-
-    def test_normalize_abbreviation(self) -> None:
-        """Normalize a scalar shorthand name before checking transceiver media types."""
-        inputs = VerifyInterfacesTransceiverType.Input.model_validate({"interfaces": [{"name": "et1", "media_type": "100GBASE-SR4"}]})
-        assert inputs.interfaces[0].name == "Ethernet1"
+class TestInterfaceTransceiver:
+    """Test anta.input_models.interfaces.InterfaceTransceiver."""
 
     @pytest.mark.parametrize(
-        "interfaces",
+        ("name", "normalized", "expected"),
         [
-            pytest.param([{"name": "Ethernet1", "media_type": "100GBASE-SR4"}], id="single-interface"),
-            pytest.param([{"name": ["Ethernet1"], "media_type": "100GBASE-SR4"}], id="single-element-list"),
-            pytest.param([{"name": "Ethernet1-3", "media_type": "100GBASE-SR4"}], id="range"),
-            pytest.param([{"name": "et1-3", "media_type": "100GBASE-SR4"}], id="abbreviated-range"),
-            pytest.param([{"name": "Ethernet1,et2", "media_type": "100GBASE-SR4"}], id="comma-separated"),
-            pytest.param([{"name": ["eth1", "eth2", "eth3"], "media_type": "100GBASE-SR4"}], id="pre-expanded-abbreviated-list"),
-            pytest.param([{"name": "ether1-ether3", "media_type": "100GBASE-SR4"}], id="repeated-prefix-range-unrecognized-alias"),
+            pytest.param("Ethernet1", "Ethernet1", ["Ethernet1"], id="single-interface"),
+            pytest.param("et1-3", "Ethernet1-3", ["Ethernet1", "Ethernet2", "Ethernet3"], id="abbreviated-range"),
+            pytest.param("et1/1-Ethernet1/3", "Ethernet1/1-Ethernet1/3", ["Ethernet1/1", "Ethernet1/2", "Ethernet1/3"], id="full-port-endpoints"),
         ],
     )
-    def test_valid(self, interfaces: list[InterfaceState]) -> None:
-        """Test VerifyInterfacesTransceiverType.Input accepts single names, ranges, comma-separated patterns, and pre-expanded lists."""
-        VerifyInterfacesTransceiverType.Input(interfaces=interfaces)
+    def test_expanded_interfaces(self, name: str, normalized: str, expected: list[str]) -> None:
+        """Expand normalized names while retaining a compact range and its metadata."""
+        inputs = {"name": name, "media_type": "100GBASE-SR4", "description": "uplink"}
+        interface = InterfaceTransceiver.model_validate(inputs)
+        assert interface.expanded_interfaces == expected
+        assert interface.model_dump() == {**inputs, "name": normalized}
 
     @pytest.mark.parametrize(
-        ("interfaces", "error_match"),
+        ("model_params", "error_match"),
         [
             pytest.param(
-                [{"name": [], "media_type": "100GBASE-SR4"}],
-                r"List should have at least 1 item",
-                id="empty-name-list",
-            ),
-            pytest.param(
-                [{"name": "Ethernet1"}],
-                r"Interface: Ethernet1 'media_type' field missing in the input",
+                {"name": "Ethernet1"},
+                r"media_type\s+Field required",
                 id="missing-media-type",
             ),
             pytest.param(
-                [{"name": "Loopback1", "media_type": "100GBASE-SR4"}],
-                r"VerifyInterfacesTransceiverType only supports Ethernet interfaces\. Got: Loopback1",
-                id="non-ethernet-single",
-            ),
-            pytest.param(
-                [{"name": "Loopback1-3", "media_type": "100GBASE-SR4"}],
-                r"VerifyInterfacesTransceiverType only supports Ethernet interfaces\. Got: Loopback1, Loopback2, Loopback3",
-                id="non-ethernet-range",
+                {"name": "Ethernet1", "media_type": "100GBASE-SR4", "status": "up"},
+                r"Extra inputs are not permitted",
+                id="extra-interface-state-field",
             ),
         ],
     )
-    def test_invalid(self, interfaces: list[InterfaceState], error_match: str) -> None:
-        """Test VerifyInterfacesTransceiverType.Input rejects empty names, missing media_type, and non-Ethernet interfaces."""
+    def test_invalid(self, model_params: dict, error_match: str) -> None:
+        """Require the transceiver fields and forbid unrelated interface state fields."""
         with pytest.raises(ValidationError, match=error_match):
-            VerifyInterfacesTransceiverType.Input(interfaces=interfaces)
+            InterfaceTransceiver.model_validate(model_params)
+
+
+class TestVerifyInterfacesTransceiverTypeInput:
+    """Test anta.tests.interfaces.VerifyInterfacesTransceiverType.Input."""
+
+    def test_expansion_preserves_inputs_and_metadata(self) -> None:
+        """Expand entries lazily while preserving compact serialization, order and metadata."""
+        interfaces = [
+            {"name": "et1-2,4", "media_type": "100GBASE-SR4", "description": "uplink"},
+            {"name": "Ethernet49/1-2", "media_type": "25GBASE-CR"},
+            {"name": "eth50", "media_type": "100GBASE-CR4"},
+        ]
+        inputs = VerifyInterfacesTransceiverType.Input.model_validate({"interfaces": interfaces})
+        assert all(isinstance(interface, InterfaceTransceiver) for interface in inputs.interfaces)
+        normalized_interfaces = [
+            {"name": "Ethernet1-2,4", "media_type": "100GBASE-SR4", "description": "uplink"},
+            {"name": "Ethernet49/1-2", "media_type": "25GBASE-CR"},
+            {"name": "Ethernet50", "media_type": "100GBASE-CR4"},
+        ]
+        assert inputs.model_dump(exclude_unset=True)["interfaces"] == normalized_interfaces
+
+        expanded = inputs.expanded_interfaces
+        assert [interface.model_dump() for interface in expanded] == [
+            {"name": "Ethernet1", "media_type": "100GBASE-SR4", "description": "uplink"},
+            {"name": "Ethernet2", "media_type": "100GBASE-SR4", "description": "uplink"},
+            {"name": "Ethernet4", "media_type": "100GBASE-SR4", "description": "uplink"},
+            {"name": "Ethernet49/1", "media_type": "25GBASE-CR", "description": None},
+            {"name": "Ethernet49/2", "media_type": "25GBASE-CR", "description": None},
+            {"name": "Ethernet50", "media_type": "100GBASE-CR4", "description": None},
+        ]
+        expanded[0].description = "changed"
+        assert inputs.model_dump(exclude_unset=True)["interfaces"] == normalized_interfaces
+        assert inputs.expanded_interfaces[0].description == "uplink"
+
+    @pytest.mark.parametrize(
+        ("names", "duplicate"),
+        [
+            pytest.param(["Ethernet1-3", "et1-3"], "Ethernet1", id="abbreviated-duplicate-range"),
+            pytest.param(["Ethernet1-3", "eth3-5"], "Ethernet3", id="overlapping-ranges"),
+            pytest.param(["Ethernet1/1-3,3-5"], "Ethernet1/3", id="overlap-within-one-entry"),
+            pytest.param(["Ethernet49-52/1", "et50/1"], "Ethernet50/1", id="overlapping-module-range"),
+            pytest.param(["Ethernet1/1-Ethernet1/3", "eth1/2"], "Ethernet1/2", id="overlapping-endpoint-range"),
+        ],
+    )
+    def test_overlapping_interfaces(self, names: list[str], duplicate: str) -> None:
+        """Reject duplicate normalized names during input validation."""
+        interfaces = [{"name": name, "media_type": "100GBASE-SR4"} for name in names]
+        with pytest.raises(ValidationError) as error:
+            VerifyInterfacesTransceiverType.Input.model_validate({"interfaces": interfaces})
+        assert f"Interface: {duplicate} - Specified more than once after range expansion" in str(error.value)
+
+    def test_duplicate_with_different_media_types(self) -> None:
+        """Reject conflicting expected media types for the same normalized interface."""
+        interfaces = [
+            {"name": "Ethernet1-3", "media_type": "100GBASE-SR4"},
+            {"name": "et2", "media_type": "25GBASE-CR"},
+        ]
+        with pytest.raises(ValidationError, match="Interface: Ethernet2 - Specified more than once"):
+            VerifyInterfacesTransceiverType.Input.model_validate({"interfaces": interfaces})
 
 
 class TestVerifyInterfacesOpticsTemperatureInput:

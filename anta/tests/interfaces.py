@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeVar
 
-from pydantic import Field, TypeAdapter, ValidationError, field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_extra_types.mac_address import MacAddress
 
 from anta.custom_types import (
@@ -37,7 +37,6 @@ if TYPE_CHECKING:
 
 BPS_GBPS_CONVERSIONS = 1000000000
 NO_LIGHT_DBM = -30.0
-ETHERNET_INTERFACES_ADAPTER = TypeAdapter(list[EthernetInterface])
 
 T = TypeVar("T", bound=InterfaceState)
 
@@ -2045,7 +2044,10 @@ class VerifyInterfacesECNCounters(AntaTest):
 class VerifyInterfacesTransceiverType(AntaTest):
     """Verifies that the installed transceivers on specified interfaces match the expected media type.
 
-    Supports interface range expansion using standard Arista CLI syntax (e.g., `Ethernet1-24`, `Ethernet1/1-3`, `Ethernet51/1/1-4`).
+    Supports ranges at each interface level (e.g., `Ethernet1-24`, `Ethernet49-52/1`, `Ethernet1-2/3-4/5-6.10-11`)
+    and endpoint ranges (e.g., `Ethernet1/1-Ethernet1/3`, `Ethernet49/1-52/1`).
+
+    Uses transceiver properties to support passive DACs, copper transceivers, and optics without DOM.
 
     Expected Results
     ----------------
@@ -2064,47 +2066,43 @@ class VerifyInterfacesTransceiverType(AntaTest):
               media_type: 40GBASE-SR4
             - name: Ethernet7
               media_type: 25GBASE-SR
-            - name: Ethernet1/1-3
+            - name: Ethernet49/1-3
               media_type: 25GBASE-LR
-            - name: et1-3
+            - name: et8-10
               media_type: 100GBASE-SR4
     ```
     """
 
     categories: ClassVar[list[str]] = ["interfaces"]
-    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command="show interfaces transceiver detail", revision=1)]
+    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command="show interfaces transceiver properties", revision=1)]
     _atomic_support: ClassVar[bool] = True
 
     class Input(AntaTest.Input):
         """Input model for the VerifyInterfacesTransceiverType test."""
 
-        interfaces: list[InterfaceState]
-        """List of Ethernet interfaces and their expected transceiver media types."""
+        interfaces: list[interface_models.InterfaceTransceiver]
+        """List of Ethernet interfaces and their expected transceiver media types.
+
+        Ranges must not expand to the same interface more than once.
+        """
 
         @field_validator("interfaces")
         @classmethod
-        def validate_interfaces(cls, interfaces: list[InterfaceState]) -> list[InterfaceState]:
-            """Validate that 'media_type' field is provided in each interface."""
+        def validate_overlapping_interfaces(cls, interfaces: list[interface_models.InterfaceTransceiver]) -> list[interface_models.InterfaceTransceiver]:
+            """Reject duplicate normalized interfaces, including overlapping ranges."""
+            seen: set[str] = set()
             for interface in interfaces:
-                if interface.media_type is None:
-                    msg = f"{interface} 'media_type' field missing in the input"
-                    raise ValueError(msg)
+                for interface_name in interface.expanded_interfaces:
+                    if interface_name in seen:
+                        msg = f"Interface: {interface_name} - Specified more than once after range expansion"
+                        raise ValueError(msg)
+                    seen.add(interface_name)
             return interfaces
 
-        @model_validator(mode="after")
-        def validate_inputs(self) -> Self:
-            """Expand range names and enforce the Ethernet-only constraint."""
-            expanded = [entry for iface in self.interfaces for entry in iface.expand()]
-
-            try:
-                ETHERNET_INTERFACES_ADAPTER.validate_python([e.name for e in expanded])
-            except ValidationError as error:
-                invalid = ", ".join(str(e["input"]) for e in error.errors())
-                msg = f"VerifyInterfacesTransceiverType only supports Ethernet interfaces. Got: {invalid}"
-                raise ValueError(msg) from None
-
-            self.interfaces = expanded
-            return self
+        @property
+        def expanded_interfaces(self) -> list[interface_models.InterfaceTransceiver]:
+            """Return individual interface entries without modifying the stored ranges."""
+            return [interface.model_copy(update={"name": interface_name}) for interface in self.interfaces for interface_name in interface.expanded_interfaces]
 
     @skip_on_platforms(["cEOSLab", "vEOS-lab", "cEOSCloudLab", "vEOS"])
     @AntaTest.anta_test
@@ -2113,9 +2111,8 @@ class VerifyInterfacesTransceiverType(AntaTest):
         self.result.is_success()
         interfaces_data = self.instance_commands[0].json_output["interfaces"]
 
-        for interface in self.inputs.interfaces:
-            # Interfaces are pre-expanded by validate_inputs; each entry has a single interface name.
-            result = self.result.add(description=f"Interface: {interface.name}", status=AntaTestStatus.SUCCESS)
+        for interface in self.inputs.expanded_interfaces:
+            result = self.result.add(description=str(interface), status=AntaTestStatus.SUCCESS)
 
             intf_data = interfaces_data.get(interface.name)
             if intf_data is None:

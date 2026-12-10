@@ -4,9 +4,10 @@
 """Module that provides predefined types for AntaTest.Input instances."""
 
 import re
+from itertools import product
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, TypeAdapter
 from pydantic.functional_validators import AfterValidator, BeforeValidator
 
 # Regular Expression definition
@@ -52,12 +53,20 @@ _INTERFACE_ALIAS_MAP: dict[str, str] = {
 
 _INTERFACE_RANGE_RE = re.compile(
     r"(?P<prefix>[A-Za-z]+(?:-[A-Za-z]+)*)?"
-    r"(?P<slots>(?:\d+/)*)"
-    r"(?P<port>\d+)"
-    r"(?:\.(?P<sub_start>\d+)(?:-(?P<sub_end>\d+))?"
-    r"|(?!/)(?:-(?P<port_end>\d+))?)?"
+    r"(?P<slots>(?:\d+(?:-\d+)?/){0,2})"
+    r"(?P<port>\d+(?:-\d+)?)"
+    r"(?:\.(?P<subinterface>\d+(?:-\d+)?))?"
 )
-"""Regex to parse a single interface segment: optional prefix, optional slots, port, and optional range."""
+"""Parse ranges independently at the module, parent, port, and subinterface levels using fullmatch."""
+
+_INTERFACE_ENDPOINT_RANGE_RE = re.compile(
+    r"(?P<prefix>[A-Za-z]+(?:-[A-Za-z]+)*)?"
+    r"(?P<start>\d+(?:/\d+){0,2}(?:\.\d+)?)"
+    r"-"
+    r"(?P<end_prefix>[A-Za-z]+(?:-[A-Za-z]+)*)?"
+    r"(?P<end>\d+(?:/\d+){0,2}(?:\.\d+)?)"
+)
+"""Parse endpoint ranges such as Ethernet1/1-Ethernet1/3 or Ethernet49/1-52/1."""
 
 
 def interface_autocomplete(v: str) -> str:
@@ -281,45 +290,99 @@ def update_ipv4_route_type(value: str) -> str:
     return route_types[value]
 
 
+def _normalize_interface_prefix(prefix: str) -> str:
+    """Match `interface_autocomplete` prefix normalization without discarding range syntax."""
+    return next((full_name for alias, full_name in _INTERFACE_ALIAS_MAP.items() if prefix.lower().startswith(alias)), prefix)
+
+
+def _normalize_interface_endpoints(part: str) -> str:
+    """Convert matching endpoint hierarchies to compact ranges at each level.
+
+    Without a repeated interface prefix, endpoints take precedence when at most one level changes.
+    This supports Ethernet49/1-52/1 while retaining per-level syntax such as Ethernet1/2-3/4.
+    """
+    if (match := _INTERFACE_ENDPOINT_RANGE_RE.fullmatch(part)) is None:
+        return part
+
+    start = re.split(r"([/.])", match["start"])
+    end = re.split(r"([/.])", match["end"])
+    if start[1::2] != end[1::2]:
+        if match["end_prefix"] is None:
+            return part
+        msg = f"Invalid interface pattern: {part}"
+        raise ValueError(msg)
+
+    pairs = list(zip(start[::2], end[::2], strict=True))
+    if match["end_prefix"] is None and (len(start) == 1 or sum(first != last for first, last in pairs) > 1):
+        return part
+
+    prefix = _normalize_interface_prefix(match["prefix"] or "")
+    if match["end_prefix"] is not None and _normalize_interface_prefix(match["end_prefix"]) != prefix:
+        msg = f"Invalid interface pattern: {part}"
+        raise ValueError(msg)
+
+    start[::2] = [first if first == last else f"{first}-{last}" for first, last in pairs]
+    return f"{prefix}{''.join(start)}"
+
+
 def normalize_interface_prefixes(pattern: str) -> str:
-    """Normalize interface abbreviations in a comma-separated pattern. E.g., 'et1-3,po2' → 'Ethernet1-3,Port-Channel2'."""
+    """Normalize interface prefixes and endpoints without expanding the comma-separated range string."""
     result = []
-    for part_raw in pattern.split(","):
-        part = part_raw.strip()
-        # Find index where the alpha prefix ends and digits begin
-        digit_idx = next((i for i, c in enumerate(part) if c.isdigit()), len(part))
-        if digit_idx > 0:
-            raw_prefix = part[:digit_idx]
-            # Expand alias to full name, or keep as-is if unrecognized
-            full_prefix = _INTERFACE_ALIAS_MAP.get(raw_prefix.lower(), raw_prefix)
-            remainder = part[digit_idx:]
-            # Strip repeated prefix from range end: 'eth1-eth3' → 'Ethernet1-3'
-            if "-" in remainder:
-                dash_idx = remainder.index("-")
-                end_part = remainder[dash_idx + 1 :]
-                end_digit_idx = next((i for i, c in enumerate(end_part) if c.isdigit()), len(end_part))
-                # Only strip if the range end starts with the same raw prefix (e.g., 'eth' in 'eth1-eth3')
-                if end_digit_idx > 0 and end_part[:end_digit_idx].lower() == raw_prefix.lower():
-                    remainder = remainder[: dash_idx + 1] + end_part[end_digit_idx:]
-            part = full_prefix + remainder
-        result.append(part)
+    for raw_part in pattern.split(","):
+        part = raw_part.strip()
+        normalized = _normalize_interface_endpoints(part)
+        if (match := _INTERFACE_RANGE_RE.fullmatch(normalized)) is None:
+            msg = f"Invalid interface pattern: {pattern}"
+            raise ValueError(msg)
+        prefix = _normalize_interface_prefix(match["prefix"] or "")
+        endpoint = _INTERFACE_ENDPOINT_RANGE_RE.fullmatch(part)
+        if endpoint is not None and normalized != part and ("/" in endpoint["start"] or "." in endpoint["start"]):
+            # Keep hierarchical endpoints explicit so dumping and reloading cannot change their interpretation.
+            end_prefix = _normalize_interface_prefix(endpoint["end_prefix"] or "")
+            result.append(f"{prefix}{endpoint['start']}-{end_prefix}{endpoint['end']}")
+            continue
+        subinterface = f".{match['subinterface']}" if match["subinterface"] is not None else ""
+        result.append(f"{prefix}{match['slots']}{match['port']}{subinterface}")
     return ",".join(result)
 
 
-def _validate_range(start: int, end: int, pattern: str, max_range_size: int) -> None:
-    """Raise ValueError if the range is reversed or exceeds max_range_size."""
+def _interface_level_range(value: str, pattern: str) -> range:
+    """Return the numeric range for one hierarchy level, rejecting reversed endpoints."""
+    first, _, last = value.partition("-")
+    start, end = int(first), int(last or first)
     if end < start:
         msg = f"Reverse range not supported: {pattern} (start {start} > end {end})"
         raise ValueError(msg)
-    if (range_size := end - start + 1) > max_range_size:
-        msg = f"Range too large (>{max_range_size}): {pattern} ({range_size} items)"
+    return range(start, end + 1)
+
+
+def _expand_interface_levels(prefix: str, levels: list[str], subinterface: str | None, pattern: str, max_range_size: int, expanded_count: int) -> list[str]:
+    """Expand the Cartesian product of hierarchy ranges after checking the total size."""
+    if subinterface is not None:
+        levels = [*levels, subinterface]
+    ranges = [_interface_level_range(level, pattern) for level in levels]
+    size = 1
+    for level in ranges:
+        size *= level.stop - level.start
+    if (total_size := expanded_count + size) > max_range_size:
+        msg = f"Range too large (>{max_range_size}): {pattern} ({total_size} items)"
         raise ValueError(msg)
+
+    expanded = []
+    for values in product(*ranges):
+        name = "/".join(str(value) for value in (values if subinterface is None else values[:-1]))
+        if subinterface is not None:
+            name += f".{values[-1]}"
+        expanded.append(f"{prefix}{name}")
+    return expanded
 
 
 def expand_normalized_pattern(normalized: str, max_range_size: int = 1000) -> list[str]:
     """Expand a normalized pattern into individual interface names.
 
-    Handles ranges (1-3), slots (1/1-2), and sub-interfaces (1.10-15). Assumes abbreviations are already resolved.
+    Handles independent ranges at each slash/dot level, following AVD's range_expand expansion order.
+    Assumes interface prefixes are already normalized.
+    Limits the total number of expanded interfaces across all comma-separated segments to max_range_size.
     """
     # Prefix and slots are carried across comma segments: 'Ethernet1/1,2' reuses 'Ethernet' and '1/' for '2'
     prefix = None
@@ -327,7 +390,7 @@ def expand_normalized_pattern(normalized: str, max_range_size: int = 1000) -> li
     expanded = []
 
     for part in normalized.split(","):
-        match = _INTERFACE_RANGE_RE.fullmatch(part.strip())
+        match = _INTERFACE_RANGE_RE.fullmatch(_normalize_interface_endpoints(part.strip()))
         if not match:
             msg = f"Invalid interface pattern: {normalized}"
             raise ValueError(msg)
@@ -344,28 +407,17 @@ def expand_normalized_pattern(normalized: str, max_range_size: int = 1000) -> li
             slots = slots or prev_slots
         prev_slots = slots
 
-        port, sub_start = match.group("port"), match.group("sub_start")
-
-        if sub_start is not None:
-            # Sub-interface range: Ethernet1.10-15 → Ethernet1.10, Ethernet1.11, ...
-            start, end = int(sub_start), int(match.group("sub_end") or sub_start)
-            _validate_range(start, end, normalized, max_range_size)
-            expanded.extend(f"{prefix}{slots}{port}.{sub}" for sub in range(start, end + 1))
-        else:
-            # Port range: Ethernet1-3 or Ethernet1/1-2 → individual port names
-            start, end = int(port), int(match.group("port_end") or port)
-            _validate_range(start, end, normalized, max_range_size)
-            expanded.extend(f"{prefix}{slots}{p}" for p in range(start, end + 1))
+        levels = f"{slots}{match['port']}".split("/")
+        expanded.extend(_expand_interface_levels(prefix, levels, match["subinterface"], normalized, max_range_size, len(expanded)))
 
     return expanded
 
 
-def expand_interface_range(v: str | list[str], max_range_size: int = 1000) -> list[str]:
+def expand_interface_range(v: str, max_range_size: int = 1000) -> list[str]:
     """Expand an interface range pattern into individual interface names.
 
-    Supports abbreviations (et→Ethernet), ranges (Ethernet1-3), slots (Ethernet1/1-2),
-    sub-interface ranges (Ethernet1.10-15), and comma-separated patterns with prefix reuse.
-    An already-expanded list is returned unchanged.
+    Supports abbreviations (et→Ethernet), ranges at each slash/dot level (Ethernet49-52/1),
+    endpoint ranges (Ethernet1/1-Ethernet1/3), and comma-separated patterns with prefix reuse.
 
     Examples
     --------
@@ -373,15 +425,17 @@ def expand_interface_range(v: str | list[str], max_range_size: int = 1000) -> li
     ['Ethernet1', 'Ethernet2', 'Ethernet3']
     >>> expand_interface_range("Ethernet1.10-12")
     ['Ethernet1.10', 'Ethernet1.11', 'Ethernet1.12']
-    >>> expand_interface_range(["Ethernet1", "Ethernet2"])
-    ['Ethernet1', 'Ethernet2']
     """
-    # Pre-expanded list passes through; each element will be validated individually by Interface validators
-    if isinstance(v, list):
-        return v
     # Resolve aliases and strip repeated prefixes before expanding
     normalized = normalize_interface_prefixes(v)
     return expand_normalized_pattern(normalized, max_range_size)
+
+
+def validate_ethernet_interface_range(value: str) -> str:
+    """Validate every expanded Ethernet interface and return the normalized range string."""
+    normalized = normalize_interface_prefixes(value)
+    _ETHERNET_INTERFACES_ADAPTER.validate_python(expand_normalized_pattern(normalized))
+    return normalized
 
 
 # AntaTest.Input types
@@ -401,6 +455,8 @@ EthernetInterface = Annotated[
     BeforeValidator(interface_autocomplete),
     BeforeValidator(interface_case_sensitivity),
 ]
+_ETHERNET_INTERFACES_ADAPTER = TypeAdapter(list[EthernetInterface])
+EthernetInterfaceRange = Annotated[str, AfterValidator(validate_ethernet_interface_range)]
 ManagementInterface = Annotated[
     str,
     Field(pattern=r"^Management\d+(?:/\d+){0,2}$"),
@@ -624,17 +680,3 @@ ReloadCause = Annotated[
 BgpCommunity = Literal["standard", "extended", "large"]
 DropPrecedence = Literal["DP0", "DP1", "DP2"]
 ModuleStatus = Literal["failed", "disabledUntilSystemUpgrade", "ok", "poweredOff", "active", "disabled", "upgradingFpga", "poweringOn", "unknown", "standby"]
-
-
-def _expand_for_range(v: object) -> object:
-    """Expand a range string to a list; raise ValueError for single-interface strings to allow union fallback to Interface."""
-    if isinstance(v, str):
-        expanded = expand_interface_range(v)
-        if len(expanded) <= 1:
-            msg = f"Not a range pattern: '{v}'"
-            raise ValueError(msg)
-        return expanded
-    return v
-
-
-InterfaceRange = Annotated[list[Interface], Field(min_length=1), BeforeValidator(_expand_for_range)]
