@@ -79,6 +79,16 @@ def test_malformed_metadata_is_error(name: str, value: object) -> None:
     assert isinstance(observe(extensions, BOOT_EXTENSIONS), UnavailableFact)
 
 
+def test_unknown_presence_is_invalid() -> None:
+    """Reject unknown package presence without crediting boot persistence."""
+    extensions = deepcopy(EXTENSIONS)
+    extensions["extensions"][HOTFIX]["presence"] = "unknown"
+    fact = observe(extensions, BOOT_EXTENSIONS)
+    assert isinstance(fact, UnavailableFact)
+    assert fact.problem is FactProblemKind.INVALID
+    assert fact.source.name == "show extensions"
+
+
 @pytest.mark.parametrize("index", [0, 1])
 def test_failed_required_command_is_error(index: int) -> None:
     errors: tuple[list[str], list[str]] = (["permission denied"], []) if index == 0 else ([], ["permission denied"])

@@ -12,7 +12,7 @@ from anta._advisory.base import _PREVIEW_WARNING, _AntaAdvisoryTest
 from anta._advisory.eos_versions import VersionRule
 from anta._advisory.facts.eos import EosVersionFact
 from anta._advisory.facts.http import HttpServerServicesFact, HttpsTls13Fact
-from anta._advisory.facts.models import Fact, FactProblemKind, FactsBase, FeatureState, MitigationState, UnavailableFact, fact_field, facts_dataclass
+from anta._advisory.facts.models import Fact, FactsBase, FeatureState, MitigationState, UnavailableFact, fact_field, facts_dataclass
 from anta._advisory.facts.software import SA231HotfixFact
 from anta._advisory.findings.assessment import assess_eos_scope
 from anta._advisory.findings.models import (
@@ -93,8 +93,6 @@ def _assess_sa231_issue(
     release = assess_eos_scope(vulnerability_id, version, affected_versions)
     if isinstance(release, NotAffectedResult):
         return release
-    if not isinstance(exposure, UnavailableFact) and exposure.value.state is FeatureState.UNSUPPORTED:
-        exposure = exposure.definition.unavailable(FactProblemKind.UNSUPPORTED, exposure.source)
     eligible = not isinstance(release, ErrorResult) and any(rule.matches(release.fact.value) for rule in HOTFIX_VERSION_MATRIX)
     problems = (
         *(release.problems if isinstance(release, ErrorResult) else ()),
@@ -131,7 +129,7 @@ def _assess_sa231_issue(
 
 @preview_test_class(warning_message=_PREVIEW_WARNING)
 class SA231(OptionalCommandsMixin, _AntaAdvisoryTest):
-    """Verify whether the device is impacted by Security Advisory 0231 (nginx).
+    """Verify whether the device is impacted by Security Advisory 0231.
 
     Expected Results
     ----------------

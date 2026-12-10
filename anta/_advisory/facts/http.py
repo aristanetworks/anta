@@ -42,7 +42,7 @@ def _http_output(command: AntaCommand) -> Mapping[str, object] | FactProblemKind
 
 
 def _running_listener(record: Mapping[str, object], name: str) -> bool | FactProblemKind:
-    """Read whether the network listener is running, as required by SA231."""
+    """Read whether the network listener is running."""
     if name not in record:
         return FactProblemKind.MISSING
     listener = record[name]

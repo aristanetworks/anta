@@ -226,6 +226,6 @@ class SA231HotfixFact(PersistentHotfixFact["SA231HotfixFact"]):
                 return cls.unavailable(FactProblemKind.MISSING, source)
             if not isinstance(extension[name], expected):
                 return cls.unavailable(FactProblemKind.MALFORMED, source)
-        if extension["presence"] not in {"present", "absent"}:
+        if extension["presence"] != "present":
             return cls.unavailable(FactProblemKind.INVALID, source)
         return extension
