@@ -6657,14 +6657,15 @@ not soften an affected EOS result.</p>
 examples and recommends a fixed TerminAttr release. The advisory retains a CA condition in its exposure discussion; this version-based
 assessment does not use client configuration to exempt affected software. Explicit CA paths, disabled clients, destinations, and runtime
 sessions do not change the result. No trust-store workaround is assessed or recommended by this test.</p>
-<p>Revision 1.4 lists EOS <code>4.36.3.1M</code>, <code>4.35.7.1M</code>, <code>4.34.9.1M</code>, and <code>4.33.11.1M</code> as fixed releases.</p>
+<p>Revision 1.7 lists EOS <code>4.37.0F</code>, <code>4.36.3.1M</code>, <code>4.35.7.1M</code>, <code>4.34.9.1M</code>, and <code>4.33.11.1M</code> as fixed releases.</p>
 <p>TerminAttr package versions with underscore build labels retain their original spelling in findings. Numeric release components determine
-the affected train and patch; a build at the first fixed patch is conservatively affected until it is the final release. For example,
-<code>v1.46.3_devel</code> does not establish the fix published in final <code>v1.46.3</code>.</p>
+the affected train and patch. The exact documented builds <code>v1.46.1_sa201fix</code>, <code>v1.43.9_sa201fix</code>, <code>v1.40.14_sa201fix</code>, and
+<code>v1.37.14_sa201fix</code> are fixed exceptions. Other labelled builds at the first fixed patch remain conservatively affected until the final
+release; for example, <code>v1.46.3_devel</code> does not establish the fix published in final <code>v1.46.3</code>.</p>
 <p>EOS and TerminAttr upgrades must be compatible. When EOS must also change, select TerminAttr for the target EOS release rather than the
 currently installed EOS. TerminAttr recommendations use the advisory&rsquo;s exact EOS compatibility bounds. Hotfix builds above a published
-upper bound require compatibility confirmation; for example, EOS <code>4.36.3.1M</code> receives guidance to confirm a supported TerminAttr release
-rather than a specific version recommendation. This does not change whether either installed version is affected.</p>
+upper bound require compatibility confirmation. Revision 1.7 documents TerminAttr <code>v1.47.0</code>, supported from EOS <code>4.30.0F</code> through
+<code>4.37.0F</code>. This does not change whether either installed version is affected.</p>
 <p>All EOS platforms, including CVX, are assessed without platform-family exclusions. Other Arista products covered by the advisory are
 outside this test.</p>
 </details>
