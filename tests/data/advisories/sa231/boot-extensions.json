@@ -1,0 +1,6 @@
+{
+  "extensions": [
+    "sa178-SecurityAdvisory178_CVE-2026-73440.swix",
+    "sa231-SecurityAdvisory231_Hotfix.swix"
+  ]
+}

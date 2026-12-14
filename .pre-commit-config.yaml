@@ -80,7 +80,7 @@ repos:
           - respx==0.23.1
           - pytest-httpx>=0.36.2
           - pytest-codspeed>=5.0.4
-          - types-PyYAML==6.0.12.20261122
+          - types-PyYAML==6.0.12.20261206
           - types-requests==2.33.0.20261030
           - types-pyOpenSSL==24.1.0.20240722
         files: ^(anta|tests|asynceapi)/
@@ -116,7 +116,7 @@ repos:
         language: python
         additional_dependencies:
           - anta[cli]
-          - pydantic-settings==2.16.3
+          - pydantic-settings==2.16.4
       - id: doc-snippets
         name: Generate doc snippets
         entry: >-
@@ -130,4 +130,4 @@ repos:
           - anta[cli]
           # Keep generated CLI snippets stable with Click's optional subcommand rendering.
           - click~=8.5.1
-          - pydantic-settings==2.16.3
+          - pydantic-settings==2.16.4

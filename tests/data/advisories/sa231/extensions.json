@@ -1,0 +1,15 @@
+{
+  "extensions": {
+    "sa231-SecurityAdvisory231_Hotfix.swix": {
+      "status": "installed",
+      "presence": "present",
+      "error": false,
+      "version": "1.0",
+      "release": "0",
+      "boot": true,
+      "summary": "Update nginx to 1.31.9 to fix Http2Root vulnerability",
+      "affectedAgents": [],
+      "agentsToRestart": []
+    }
+  }
+}

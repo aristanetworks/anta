@@ -201,3 +201,31 @@ class SA171HotfixFact(PersistentHotfixFact["SA171HotfixFact"]):
     label: ClassVar[str] = "SA171 CVE-2026-73435 SWIX hotfix"
     commands: ClassVar[tuple[AntaCommand, ...]] = PersistentHotfixFact.commands
     extension_name: ClassVar[str] = "sa171-SecurityAdvisory171_CVE-2026-73435.swix"
+
+
+@dataclass(frozen=True, slots=True)
+class SA231HotfixFact(PersistentHotfixFact["SA231HotfixFact"]):
+    """Installed, error-free, stored, and boot-persistent SA231 SWIX hotfix."""
+
+    key: ClassVar[str] = "mitigation.hotfix.sa231"
+    label: ClassVar[str] = "SA231 SWIX hotfix"
+    commands: ClassVar[tuple[AntaCommand, ...]] = tuple(command.model_copy(update={"defer_errors": True}) for command in PersistentHotfixFact.commands)
+    extension_name: ClassVar[str] = "sa231-SecurityAdvisory231_Hotfix.swix"
+
+    @classmethod
+    def _installed_extension(cls, command: AntaCommand) -> Fact[SA231HotfixFact] | Mapping[str, object]:
+        """Verify installation health and package presence before checking boot persistence."""
+        extension = super(SA231HotfixFact, cls)._installed_extension(command)
+        if not isinstance(extension, Mapping) or extension["status"] != "installed":
+            return extension
+        source = FactSource(command.command, FactSourceKind.COMMAND)
+        if extension.get("error") is True or extension.get("presence") == "absent":
+            return cls(MitigationState.INEFFECTIVE).available(source)
+        for name, expected in (("presence", str), ("error", bool)):
+            if name not in extension:
+                return cls.unavailable(FactProblemKind.MISSING, source)
+            if not isinstance(extension[name], expected):
+                return cls.unavailable(FactProblemKind.MALFORMED, source)
+        if extension["presence"] != "present":
+            return cls.unavailable(FactProblemKind.INVALID, source)
+        return extension
