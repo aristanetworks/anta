@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Arista Networks, Inc.
 # Use of this source code is governed by the Apache License 2.0
 # that can be found in the LICENSE file.
-"""ANTA test for Arista Security Advisory 201, revision 1.4."""
+"""ANTA test for Arista Security Advisory 201, revision 1.7."""
 
 from __future__ import annotations
 
@@ -118,6 +118,7 @@ TERMINATTR_LAST_AFFECTED_PATCH: dict[int, int | None] = {
     0: None,
 }
 TERMINATTR_FIXED_RELEASES = (
+    FixedRelease(SemanticVersion(1, 47, 0, prefix="v")),
     FixedRelease(SemanticVersion(1, 46, 3, prefix="v")),
     FixedRelease(SemanticVersion(1, 43, 11, prefix="v")),
     FixedRelease(SemanticVersion(1, 40, 15, prefix="v")),
@@ -125,7 +126,17 @@ TERMINATTR_FIXED_RELEASES = (
     FixedRelease(SemanticVersion(1, 34, 15, prefix="v")),
     FixedRelease(SemanticVersion(1, 31, 18, prefix="v")),
 )
+# Exact fixed packages documented by the advisory, despite their affected numeric bases.
+TERMINATTR_FIXED_BUILDS = frozenset(
+    {
+        "v1.46.1_sa201fix",
+        "v1.43.9_sa201fix",
+        "v1.40.14_sa201fix",
+        "v1.37.14_sa201fix",
+    }
+)
 TERMINATTR_EOS_COMPATIBILITY = {
+    SemanticVersion(1, 47, 0): (EOSVersion(4, 30, 0, suffix="F"), EOSVersion(4, 37, 0, suffix="F")),
     SemanticVersion(1, 46, 3): (EOSVersion(4, 30, 0, suffix="F"), EOSVersion(4, 36, 3, suffix="M")),
     SemanticVersion(1, 43, 11): (EOSVersion(4, 30, 0, suffix="F"), EOSVersion(4, 35, 7, suffix="M")),
     SemanticVersion(1, 40, 15): (EOSVersion(4, 29, 0, suffix="F"), EOSVersion(4, 34, 8, suffix="M")),
@@ -135,7 +146,7 @@ TERMINATTR_EOS_COMPATIBILITY = {
 }
 ADVISORY = _AdvisoryMetadata(
     sa_number="0201",
-    last_updated=date(2026, 11, 13),
+    last_updated=date(2026, 12, 8),
     title="Security Advisory 0201",
     vulnerabilities=(
         _AdvisoryVulnerability(
@@ -161,6 +172,8 @@ def _terminattr_version_assessment(fact: Fact[TerminAttrVersionFact]) -> Compone
     """Interpret all component trains in the affected-software list independently of EOS."""
     if isinstance(fact, UnavailableFact):
         return fact
+    if fact.value.version in TERMINATTR_FIXED_BUILDS:
+        return ComponentVersionAssessment(fact, VersionRelation.OUTSIDE_SCOPE)
     version = _parse_terminattr_version(fact.value.version)
     if version is None:
         return TerminAttrVersionFact.unavailable(FactProblemKind.INVALID, fact.source)
@@ -277,16 +290,17 @@ class SA201(OptionalCommandsMixin, _AntaAdvisoryTest):
     assessment does not use client configuration to exempt affected software. Explicit CA paths, disabled clients, destinations, and runtime
     sessions do not change the result. No trust-store workaround is assessed or recommended by this test.
 
-    Revision 1.4 lists EOS ``4.36.3.1M``, ``4.35.7.1M``, ``4.34.9.1M``, and ``4.33.11.1M`` as fixed releases.
+    Revision 1.7 lists EOS ``4.37.0F``, ``4.36.3.1M``, ``4.35.7.1M``, ``4.34.9.1M``, and ``4.33.11.1M`` as fixed releases.
 
     TerminAttr package versions with underscore build labels retain their original spelling in findings. Numeric release components determine
-    the affected train and patch; a build at the first fixed patch is conservatively affected until it is the final release. For example,
-    ``v1.46.3_devel`` does not establish the fix published in final ``v1.46.3``.
+    the affected train and patch. The exact documented builds ``v1.46.1_sa201fix``, ``v1.43.9_sa201fix``, ``v1.40.14_sa201fix``, and
+    ``v1.37.14_sa201fix`` are fixed exceptions. Other labelled builds at the first fixed patch remain conservatively affected until the final
+    release; for example, ``v1.46.3_devel`` does not establish the fix published in final ``v1.46.3``.
 
     EOS and TerminAttr upgrades must be compatible. When EOS must also change, select TerminAttr for the target EOS release rather than the
     currently installed EOS. TerminAttr recommendations use the advisory's exact EOS compatibility bounds. Hotfix builds above a published
-    upper bound require compatibility confirmation; for example, EOS ``4.36.3.1M`` receives guidance to confirm a supported TerminAttr release
-    rather than a specific version recommendation. This does not change whether either installed version is affected.
+    upper bound require compatibility confirmation. Revision 1.7 documents TerminAttr ``v1.47.0``, supported from EOS ``4.30.0F`` through
+    ``4.37.0F``. This does not change whether either installed version is affected.
 
     All EOS platforms, including CVX, are assessed without platform-family exclusions. Other Arista products covered by the advisory are
     outside this test.

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Arista Networks, Inc.
 # Use of this source code is governed by the Apache License 2.0
 # that can be found in the LICENSE file.
-"""Independent version-boundary and end-to-end tests for SA-0201 revision 1.4."""
+"""Independent version-boundary and end-to-end tests for SA-0201 revision 1.7."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ from anta._advisory.models import _AdvisoryVulnerabilitySeverity
 from anta._advisory.remediation import AllOf, ChangeSoftwareVersion, FixedRelease, KnownFixedReleases, OperationalAction, RemediationPlan, SoftwareTarget
 from anta._advisory.results import _AdvisoryAtomicTestResult, _get_atomic_vulnerability_ids
 from anta._advisory.status import AdvisoryStatus
+from anta._advisory.version import SemanticVersion
 from anta._eos.version import EOSVersion, parse_eos_version
 from anta.models import AntaCommand
 from anta.result_manager.models import AntaTestStatus
@@ -64,7 +65,11 @@ EXPECTED_UPGRADE_TERMINATTR = OperationalAction(
 EXPECTED_EOS_PLAN = RemediationPlan(AllOf((EXPECTED_EOS_ACTION, EXPECTED_VERIFY_TERMINATTR)))
 EXPECTED_COMBINED_PLAN = RemediationPlan(AllOf((EXPECTED_EOS_ACTION, EXPECTED_UPGRADE_TERMINATTR)))
 EXPECTED_COMPONENT_ONLY_PLAN = RemediationPlan(
-    OperationalAction("Upgrade TerminAttr to a fixed release supported on EOS 4.36.3.1M; confirm compatibility with Arista before selecting the release.")
+    ChangeSoftwareVersion(
+        SoftwareTarget.TERMINATTR,
+        SemanticVersion(1, 46, 2, prefix="v"),
+        KnownFixedReleases((FixedRelease(SemanticVersion(1, 47, 0, prefix="v")),)),
+    )
 )
 expected_result = partial(build_expected_advisory_result, "CVE-2026-111943")
 
@@ -270,13 +275,19 @@ def test_eos_source_boundaries(version: str, affected: bool) -> None:
         ("v1.41.99", True),
         ("v1.42.99", True),
         ("v1.43.0", True),
+        ("v1.43.9", True),
         ("v1.43.10", True),
         ("v1.43.11", False),
         ("v1.44.99", True),
         ("v1.45.99", True),
         ("v1.46.0", True),
+        ("v1.46.1", True),
         ("v1.46.2", True),
         ("v1.46.3", False),
+        ("v1.46.1_sa201fix", False),
+        ("v1.43.9_sa201fix", False),
+        ("v1.40.14_sa201fix", False),
+        ("v1.37.14_sa201fix", False),
         ("v1.47.0", False),
         ("v2.0.0", False),
     ],
@@ -322,16 +333,16 @@ def test_component_build_labels_preserve_numeric_boundaries(version: str, suffix
 
 
 @pytest.mark.parametrize(
-    ("version", "status"),
+    ("version", "numeric_version", "status"),
     [
-        ("v1.32.99_devel", AdvisoryStatus.AFFECTED),
-        ("v1.41.0_quinn.1_rel", AdvisoryStatus.AFFECTED),
-        ("v1.46.2_devel", AdvisoryStatus.AFFECTED),
-        ("v1.46.3_devel", AdvisoryStatus.AFFECTED),
-        ("v1.46.4_devel", AdvisoryStatus.NOT_AFFECTED),
+        ("v1.32.99_devel", SemanticVersion(1, 32, 99, prefix="v"), AdvisoryStatus.AFFECTED),
+        ("v1.41.0_quinn.1_rel", SemanticVersion(1, 41, 0, prefix="v"), AdvisoryStatus.AFFECTED),
+        ("v1.46.2_devel", SemanticVersion(1, 46, 2, prefix="v"), AdvisoryStatus.AFFECTED),
+        ("v1.46.3_devel", SemanticVersion(1, 46, 3, prefix="v"), AdvisoryStatus.AFFECTED),
+        ("v1.46.4_devel", SemanticVersion(1, 46, 4, prefix="v"), AdvisoryStatus.NOT_AFFECTED),
     ],
 )
-async def test_suffixed_component_on_fixed_eos(version: str, status: AdvisoryStatus) -> None:
+async def test_suffixed_component_on_fixed_eos(version: str, numeric_version: SemanticVersion, status: AdvisoryStatus) -> None:
     """Exercise suffix parsing where affected EOS cannot mask a component parsing error."""
     device = OfflineAntaDevice("test")
     device.version = parse_eos_version("4.36.3.1M").unwrap()
@@ -343,7 +354,14 @@ async def test_suffixed_component_on_fixed_eos(version: str, status: AdvisorySta
     assert isinstance(atomic, _AdvisoryAtomicTestResult)
     assert atomic.advisory_status is status
     assert version in atomic.messages[0]
-    assert atomic.remediation == (EXPECTED_COMPONENT_ONLY_PLAN if status is AdvisoryStatus.AFFECTED else None)
+    expected_plan = RemediationPlan(
+        ChangeSoftwareVersion(
+            SoftwareTarget.TERMINATTR,
+            numeric_version,
+            KnownFixedReleases((FixedRelease(SemanticVersion(1, 47, 0, prefix="v")),)),
+        )
+    )
+    assert atomic.remediation == (expected_plan if status is AdvisoryStatus.AFFECTED else None)
 
 
 @pytest.mark.parametrize(
@@ -355,23 +373,25 @@ async def test_suffixed_component_on_fixed_eos(version: str, status: AdvisorySta
         ("4.28.0F", ("v1.37.15", "v1.34.15", "v1.31.18")),
         ("4.29.0F", ("v1.40.15", "v1.37.15", "v1.34.15", "v1.31.18")),
         ("4.29.99M", ("v1.40.15", "v1.37.15", "v1.34.15", "v1.31.18")),
-        ("4.30.0F", ("v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15", "v1.34.15", "v1.31.18")),
-        ("4.31.10M", ("v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15", "v1.34.15", "v1.31.18")),
-        ("4.31.11M", ("v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15", "v1.34.15")),
-        ("4.32.11M", ("v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15", "v1.34.15")),
-        ("4.32.12M", ("v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15")),
-        ("4.33.10M", ("v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15")),
-        ("4.33.11M", ("v1.46.3", "v1.43.11", "v1.40.15")),
-        ("4.34.8M", ("v1.46.3", "v1.43.11", "v1.40.15")),
-        ("4.34.9M", ("v1.46.3", "v1.43.11")),
-        ("4.35.7M", ("v1.46.3", "v1.43.11")),
-        ("4.35.7.1M", ("v1.46.3",)),
-        ("4.35.7.2M", ("v1.46.3",)),
-        ("4.35.8M", ("v1.46.3",)),
-        ("4.36.3M", ("v1.46.3",)),
-        ("4.36.3.1M", ()),
-        ("4.36.3.2M", ()),
-        ("4.37.0F", ()),
+        ("4.30.0F", ("v1.47.0", "v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15", "v1.34.15", "v1.31.18")),
+        ("4.31.10M", ("v1.47.0", "v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15", "v1.34.15", "v1.31.18")),
+        ("4.31.11M", ("v1.47.0", "v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15", "v1.34.15")),
+        ("4.32.11M", ("v1.47.0", "v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15", "v1.34.15")),
+        ("4.32.12M", ("v1.47.0", "v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15")),
+        ("4.33.10M", ("v1.47.0", "v1.46.3", "v1.43.11", "v1.40.15", "v1.37.15")),
+        ("4.33.11M", ("v1.47.0", "v1.46.3", "v1.43.11", "v1.40.15")),
+        ("4.34.8M", ("v1.47.0", "v1.46.3", "v1.43.11", "v1.40.15")),
+        ("4.34.9M", ("v1.47.0", "v1.46.3", "v1.43.11")),
+        ("4.35.7M", ("v1.47.0", "v1.46.3", "v1.43.11")),
+        ("4.35.7.1M", ("v1.47.0", "v1.46.3")),
+        ("4.35.7.2M", ("v1.47.0", "v1.46.3")),
+        ("4.35.8M", ("v1.47.0", "v1.46.3")),
+        ("4.36.3M", ("v1.47.0", "v1.46.3")),
+        ("4.36.3.1M", ("v1.47.0",)),
+        ("4.36.3.2M", ("v1.47.0",)),
+        ("4.37.0F", ("v1.47.0",)),
+        ("4.37.0.1F", ()),
+        ("4.37.1F", ()),
     ],
 )
 def test_component_fix_eos_compatibility(version: str, expected: tuple[str, ...]) -> None:
@@ -404,6 +424,9 @@ async def test_platform_identity_does_not_limit_software_assessment(model: str |
         ("4.36.3M", "v1.46.3", AffectedResult),
         ("4.36.3.1M", "v1.46.2", AffectedResult),
         ("4.36.3.1M", "v1.46.3", NotAffectedResult),
+        ("4.36.3M", "v1.46.1_sa201fix", AffectedResult),
+        ("4.36.3.2M", "v1.46.1_sa201fix", NotAffectedResult),
+        (None, "v1.46.1_sa201fix", ErrorResult),
         ("4.36.3M", None, AffectedResult),
         (None, "v1.46.2", AffectedResult),
         ("4.36.3.1M", None, ErrorResult),
@@ -454,6 +477,41 @@ async def test_fixed_eos_still_requires_fixed_terminattr(eos_version: str, packa
     assert atomic.advisory_status is status
 
 
+@pytest.mark.parametrize(
+    ("eos_version", "component_version"),
+    [
+        ("4.36.3.2M", "v1.46.1_sa201fix"),
+        ("4.35.7.2M", "v1.43.9_sa201fix"),
+        ("4.34.9.2M", "v1.40.14_sa201fix"),
+        ("4.33.11.2M", "v1.37.14_sa201fix"),
+    ],
+)
+async def test_documented_fixed_bundled_builds(eos_version: str, component_version: str) -> None:
+    """Recognize each exact fixed core package without confusing it with the wrapper version."""
+    device = OfflineAntaDevice("fixed-bundled-terminattr")
+    device.version = parse_eos_version(eos_version).unwrap()
+    await device.refresh()
+    packages = {
+        "TerminAttr": {"version": "1.0.6"},
+        "TerminAttr-cli": {"version": "1.0.6"},
+        "TerminAttr-core": {"version": component_version, "release": "1"},
+        "TerminAttr-fips": {"version": component_version, "release": "1"},
+    }
+    instance = SA201(device=device, eos_data=[{"details": {"packages": packages}}])
+    await instance.test()
+    assert instance.result.result is AntaTestStatus.SUCCESS
+    atomic = instance.result.atomic_results[0]
+    assert isinstance(atomic, _AdvisoryAtomicTestResult)
+    assert atomic.advisory_status is AdvisoryStatus.NOT_AFFECTED
+    assert atomic.messages == [
+        (
+            f"The device is not affected because EOS version '{eos_version}' is outside the affected releases "
+            f"and TerminAttr '{component_version}' is outside the affected releases."
+        )
+    ]
+    assert atomic.remediation is None
+
+
 @pytest.mark.parametrize("eos_version", ["4.36.3M", "4.36.3.1M"])
 @pytest.mark.parametrize("errors", [["Permission denied"], ["This command is not supported on this hardware platform"]])
 async def test_component_collection_failure_does_not_soften_affected_eos(eos_version: str, errors: list[str]) -> None:
@@ -485,7 +543,7 @@ def test_combined_upgrade_does_not_recommend_a_component_for_the_old_eos() -> No
 def test_source_metadata_and_command_contract() -> None:
     """Collect only the installed TerminAttr version, never client configuration."""
     assert ADVISORY.sa_number == "0201"
-    assert ADVISORY.last_updated == date(2026, 11, 13)
+    assert ADVISORY.last_updated == date(2026, 12, 8)
     assert tuple(vulnerability.id for vulnerability in ADVISORY.vulnerabilities) == ("CVE-2026-111943",)
     assert ADVISORY.vulnerabilities[0].severity is _AdvisoryVulnerabilitySeverity.CRITICAL
     assert FIXED_RELEASES == EXPECTED_EOS_FIXED_RELEASES
