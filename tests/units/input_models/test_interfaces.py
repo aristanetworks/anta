@@ -341,7 +341,7 @@ class TestInterfaceTransceiver:
         [
             pytest.param("Ethernet1", "Ethernet1", ["Ethernet1"], id="single-interface"),
             pytest.param("et1-3", "Ethernet1-3", ["Ethernet1", "Ethernet2", "Ethernet3"], id="abbreviated-range"),
-            pytest.param("et1/1-Ethernet1/3", "Ethernet1/1-Ethernet1/3", ["Ethernet1/1", "Ethernet1/2", "Ethernet1/3"], id="full-port-endpoints"),
+            pytest.param("et49-52/1", "Ethernet49-52/1", ["Ethernet49/1", "Ethernet50/1", "Ethernet51/1", "Ethernet52/1"], id="module-range"),
         ],
     )
     def test_expanded_interfaces(self, name: str, normalized: str, expected: list[str]) -> None:
@@ -409,9 +409,8 @@ class TestVerifyInterfacesTransceiverTypeInput:
         [
             pytest.param(["Ethernet1-3", "et1-3"], "Ethernet1", id="abbreviated-duplicate-range"),
             pytest.param(["Ethernet1-3", "eth3-5"], "Ethernet3", id="overlapping-ranges"),
-            pytest.param(["Ethernet1/1-3,3-5"], "Ethernet1/3", id="overlap-within-one-entry"),
+            pytest.param(["Ethernet1/1-3,1/3-5"], "Ethernet1/3", id="overlap-within-one-entry"),
             pytest.param(["Ethernet49-52/1", "et50/1"], "Ethernet50/1", id="overlapping-module-range"),
-            pytest.param(["Ethernet1/1-Ethernet1/3", "eth1/2"], "Ethernet1/2", id="overlapping-endpoint-range"),
         ],
     )
     def test_overlapping_interfaces(self, names: list[str], duplicate: str) -> None:

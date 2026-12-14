@@ -347,7 +347,7 @@ class TestAntaCatalog:
                         "VerifyInterfacesTransceiverType": {
                             "interfaces": [
                                 {"name": " et1-48 ", "media_type": "100GBASE-SR4", "description": "uplink"},
-                                {"name": "eth49/1/1-Ethernet49/2/1", "media_type": "25GBASE-CR"},
+                                {"name": "eth49/1-2/1", "media_type": "25GBASE-CR"},
                             ]
                         }
                     }
@@ -359,7 +359,7 @@ class TestAntaCatalog:
         assert len(inputs.expanded_interfaces) == 50
         interfaces = [
             {"name": "Ethernet1-48", "media_type": "100GBASE-SR4", "description": "uplink"},
-            {"name": "Ethernet49/1/1-Ethernet49/2/1", "media_type": "25GBASE-CR"},
+            {"name": "Ethernet49/1-2/1", "media_type": "25GBASE-CR"},
         ]
         assert inputs.model_dump(exclude_none=True)["interfaces"] == interfaces
         expected: RawCatalogInput = {"anta.tests.interfaces": [{"VerifyInterfacesTransceiverType": {"interfaces": interfaces}}]}

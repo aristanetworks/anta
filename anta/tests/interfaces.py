@@ -2044,8 +2044,7 @@ class VerifyInterfacesECNCounters(AntaTest):
 class VerifyInterfacesTransceiverType(AntaTest):
     """Verifies that the installed transceivers on specified interfaces match the expected media type.
 
-    Supports ranges at each interface level (e.g., `Ethernet1-24`, `Ethernet49-52/1`, `Ethernet1-2/3-4/5-6.10-11`)
-    and endpoint ranges (e.g., `Ethernet1/1-Ethernet1/3`, `Ethernet49/1-52/1`).
+    Supports ranges at each interface level (e.g., `Ethernet1-24`, `Ethernet49-52/1`, `Ethernet1/1-3`, `Ethernet1-2/3-4/5-6`).
 
     Uses transceiver properties to support passive DACs, copper transceivers, and optics without DOM.
 

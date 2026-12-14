@@ -92,7 +92,7 @@ class InterfaceTransceiver(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     name: EthernetInterfaceRange
-    """Ethernet interface name or range pattern (e.g., 'Ethernet1', 'et1-3', 'Ethernet1/1-3,5')."""
+    """Ethernet interface name or range pattern (e.g., 'Ethernet1', 'et1-3', 'Ethernet1/1-3,1/5')."""
     media_type: str
     """Expected transceiver media type (e.g., '100GBASE-SR4')."""
     description: str | None = None
