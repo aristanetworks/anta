@@ -4,9 +4,10 @@
 """Module that provides predefined types for AntaTest.Input instances."""
 
 import re
+from itertools import product
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, TypeAdapter
 from pydantic.functional_validators import AfterValidator, BeforeValidator
 
 # Regular Expression definition
@@ -41,24 +42,48 @@ def aaa_group_prefix(v: str) -> str:
     return f"group {v}" if v not in built_in_methods and not v.startswith("group ") else v
 
 
+_INTERFACE_ALIAS_MAP: dict[str, str] = {
+    "et": "Ethernet",
+    "eth": "Ethernet",
+    "po": "Port-Channel",
+    "lo": "Loopback",
+    "vl": "Vlan",
+}
+"""Mapping of interface abbreviations to their full EOS names."""
+
+_INTERFACE_RANGE_RE = re.compile(
+    r"(?:(?P<prefix>[A-Za-z]+(?:-[A-Za-z]+)*)\s*)?"
+    r"(?P<slots>(?:\d+(?:-\d+)?/){0,2})"
+    r"(?P<port>\d+(?:-\d+)?)"
+    r"(?:\.(?P<subinterface>\d+(?:-\d+)?))?"
+)
+"""Parse ranges independently at the module, parent, port, and subinterface levels using fullmatch."""
+
+
 def interface_autocomplete(v: str) -> str:
     """Allow the user to only provide the beginning of an interface name.
 
-    Supported alias:
-         - `et`, `eth` will be changed to `Ethernet`
-         - `po` will be changed to `Port-Channel`
+    Supported aliases:
+    - `et`, `eth` will be changed to `Ethernet`
+    - `po` will be changed to `Port-Channel`
     - `lo` will be changed to `Loopback`
+    - `vl` will be changed to `Vlan`
     """
     intf_id_re = re.compile(REGEXP_INTERFACE_ID)
-    m = intf_id_re.search(v)
-    if m is None:
+    # TypeError means v is not a str (e.g., Pydantic passing non-str during union validation)
+    try:
+        match = intf_id_re.search(v)
+    except TypeError as e:
+        msg = f"Expected str, got {type(v).__name__}"
+        raise ValueError(msg) from e
+    if match is None:
         msg = f"Could not parse interface ID in interface '{v}'"
         raise ValueError(msg)
-    intf_id = m[0]
+    # Extract the numeric ID portion, e.g., '1/1' from 'eth1/1'
+    intf_id = match[0]
 
-    alias_map = {"et": "Ethernet", "eth": "Ethernet", "po": "Port-Channel", "lo": "Loopback", "vl": "Vlan"}
-
-    return next((f"{full_name}{intf_id}" for alias, full_name in alias_map.items() if v.lower().startswith(alias)), v)
+    # Return full interface name if prefix matches an alias, else return original unchanged
+    return next((f"{full_name}{intf_id}" for alias, full_name in _INTERFACE_ALIAS_MAP.items() if v.lower().startswith(alias)), v)
 
 
 def interface_case_sensitivity(v: str) -> str:
@@ -256,6 +281,111 @@ def update_ipv4_route_type(value: str) -> str:
     return route_types[value]
 
 
+def _normalize_interface_prefix(prefix: str) -> str:
+    """Match `interface_autocomplete` prefix normalization without discarding range syntax."""
+    return next((full_name for alias, full_name in _INTERFACE_ALIAS_MAP.items() if prefix.lower().startswith(alias)), prefix)
+
+
+def normalize_interface_prefixes(pattern: str) -> str:
+    """Normalize interface prefixes without expanding the comma-separated range string."""
+    result = []
+    for part in pattern.split(","):
+        if (match := _INTERFACE_RANGE_RE.fullmatch(part.strip())) is None:
+            msg = f"Invalid interface pattern: {pattern}"
+            raise ValueError(msg)
+        prefix = _normalize_interface_prefix(match["prefix"] or "")
+        subinterface = f".{match['subinterface']}" if match["subinterface"] is not None else ""
+        result.append(f"{prefix}{match['slots']}{match['port']}{subinterface}")
+    return ",".join(result)
+
+
+def _interface_level_range(value: str, pattern: str) -> range:
+    """Return the numeric range for one hierarchy level, rejecting reversed ranges."""
+    first, _, last = value.partition("-")
+    start, end = int(first), int(last or first)
+    if end < start:
+        msg = f"Reverse range not supported: {pattern} (start {start} > end {end})"
+        raise ValueError(msg)
+    return range(start, end + 1)
+
+
+def _expand_interface_levels(prefix: str, levels: list[str], subinterface: str | None, pattern: str, max_range_size: int, expanded_count: int) -> list[str]:
+    """Expand the Cartesian product of hierarchy ranges after checking the total size."""
+    if subinterface is not None:
+        levels = [*levels, subinterface]
+    ranges = [_interface_level_range(level, pattern) for level in levels]
+    size = 1
+    for level in ranges:
+        size *= level.stop - level.start
+    if (total_size := expanded_count + size) > max_range_size:
+        msg = f"Range too large (>{max_range_size}): {pattern} ({total_size} items)"
+        raise ValueError(msg)
+
+    expanded = []
+    for values in product(*ranges):
+        name = "/".join(str(value) for value in (values if subinterface is None else values[:-1]))
+        if subinterface is not None:
+            name += f".{values[-1]}"
+        expanded.append(f"{prefix}{name}")
+    return expanded
+
+
+def expand_normalized_pattern(normalized: str, max_range_size: int = 10_000) -> list[str]:
+    """Expand a normalized pattern into individual interface names.
+
+    Handles independent ranges at each slash/dot level.
+    Assumes interface prefixes are already normalized.
+    Limits the total number of expanded interfaces across all comma-separated segments to max_range_size.
+    """
+    # Carry only the interface prefix across comma-separated segments.
+    prefix = None
+    expanded = []
+
+    for part in normalized.split(","):
+        match = _INTERFACE_RANGE_RE.fullmatch(part.strip())
+        if not match:
+            msg = f"Invalid interface pattern: {normalized}"
+            raise ValueError(msg)
+
+        # Inherit prefix from previous segment if this segment omits it
+        prefix = match.group("prefix") or prefix
+        if not prefix:
+            msg = f"Invalid interface pattern: {normalized}"
+            raise ValueError(msg)
+
+        slots = match.group("slots")
+
+        levels = f"{slots}{match['port']}".split("/")
+        expanded.extend(_expand_interface_levels(prefix, levels, match["subinterface"], normalized, max_range_size, len(expanded)))
+
+    return expanded
+
+
+def expand_interface_range(v: str, max_range_size: int = 10_000) -> list[str]:
+    """Expand an interface range pattern into individual interface names.
+
+    Supports abbreviations (et→Ethernet), ranges at each slash/dot level (Ethernet49-52/1),
+    and comma-separated patterns with prefix reuse.
+
+    Examples
+    --------
+    >>> expand_interface_range("Ethernet1-3")
+    ['Ethernet1', 'Ethernet2', 'Ethernet3']
+    >>> expand_interface_range("Ethernet1.10-12")
+    ['Ethernet1.10', 'Ethernet1.11', 'Ethernet1.12']
+    """
+    # Normalize interface prefixes before expanding.
+    normalized = normalize_interface_prefixes(v)
+    return expand_normalized_pattern(normalized, max_range_size)
+
+
+def validate_ethernet_interface_range(value: str) -> str:
+    """Validate every expanded Ethernet interface and return the normalized range string."""
+    normalized = normalize_interface_prefixes(value)
+    _ETHERNET_INTERFACES_ADAPTER.validate_python(expand_normalized_pattern(normalized))
+    return normalized
+
+
 # AntaTest.Input types
 AAAAuthMethod = Annotated[str, AfterValidator(aaa_group_prefix)]
 VlanId = Annotated[int, Field(ge=0, le=4094)]
@@ -273,6 +403,8 @@ EthernetInterface = Annotated[
     BeforeValidator(interface_autocomplete),
     BeforeValidator(interface_case_sensitivity),
 ]
+_ETHERNET_INTERFACES_ADAPTER = TypeAdapter(list[EthernetInterface])
+EthernetInterfaceRange = Annotated[str, AfterValidator(validate_ethernet_interface_range)]
 ManagementInterface = Annotated[
     str,
     Field(pattern=r"^Management\d+(?:/\d+){0,2}$"),
