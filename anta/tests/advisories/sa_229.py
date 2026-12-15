@@ -90,7 +90,7 @@ AFFECTED_PLATFORM_FAMILIES = frozenset(
 
 ADVISORY = _AdvisoryMetadata(
     sa_number="0229",
-    last_updated=date(2026, 12, 8),
+    last_updated=date(2026, 12, 14),
     title="Security Advisory 0229",
     vulnerabilities=(
         _AdvisoryVulnerability(
@@ -157,7 +157,7 @@ class SA229(_AntaAdvisoryTest):
     Affected regardless of workaround application. This conservative coverage limit does not imply that the workaround is ineffective.
     Assessment uses refreshed device metadata and collects no additional commands. Consult the advisory to apply and verify the workaround.
 
-    Revision 1.4 publishes no fixed EOS releases or hotfix. Following the advisory software-version policy, affected trains from
+    Revision 1.6 publishes no fixed EOS releases or hotfix. Following the advisory software-version policy, affected trains from
     4.21 through 4.37 remain open-ended until fixed releases are published, while preserving the 4.21.3F introduction boundary.
     Later patches and hotfixes in those trains are conservatively reported as Affected even when they exceed the listed maxima.
     This policy does not establish that every later release contains the vulnerability. Remediation recommends a fixed release

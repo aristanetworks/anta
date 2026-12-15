@@ -58,7 +58,7 @@ FIXED_RELEASES = (
 ADVISORY = _AdvisoryMetadata(
     sa_number="0140",
     title="Security Advisory 0140",
-    last_updated=date(2026, 6, 3),
+    last_updated=date(2026, 12, 14),
     vulnerabilities=(
         _AdvisoryVulnerability(
             id="CVE-2026-10040",
