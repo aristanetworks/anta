@@ -7,15 +7,16 @@
 # pyright: reportAttributeAccessIssue=false
 from __future__ import annotations
 
-import re
 from ipaddress import IPv4Address, IPv6Address
 from typing import TYPE_CHECKING, ClassVar
 
-from pydantic import Field, TypeAdapter, field_validator, model_validator
+from pydantic import Field, model_validator
 
 from anta.custom_types import VlanId, Vni, VxlanSrcIntf
+from anta.input_models.vxlan import VxlanFloodList
 from anta.models import AntaCommand, AntaTest
-from anta.tools import get_value, get_value_by_range_key
+from anta.result_manager.models import AntaTestStatus
+from anta.tools import get_value
 
 if TYPE_CHECKING:
     from typing import Self
@@ -336,7 +337,8 @@ class VerifyVxlanFloodVtep(AntaTest):
     """Verifies the flood VTEP list for the provided VLANs.
 
     Each provided VLAN must have exactly the expected IPv4 VTEPs, regardless of order.
-    VLANs not provided in the inputs are ignored. EOS only displays flood lists for
+    One atomic result is reported per selected VLAN. VLANs not provided in the inputs are ignored.
+    EOS only displays flood lists for
     VLANs whose line protocol is up, so an absent VLAN fails this check.
 
     Expected Results
@@ -349,50 +351,39 @@ class VerifyVxlanFloodVtep(AntaTest):
     ```yaml
     anta.tests.vxlan:
       - VerifyVxlanFloodVtep:
-          vlans:
-            100:
-              - 3.3.3.3
-            "101,200,710-711":
-              - 11.1.1.1
-              - 11.1.1.2
+          flood_lists:
+            - vlans: 100
+              vteps:
+                - 3.3.3.3
+            - vlans: "101,200,710-711"
+              vteps:
+                - 11.1.1.1
+                - 11.1.1.2
     ```
     """
 
     categories: ClassVar[list[str]] = ["vxlan"]
     commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command="show vxlan flood vtep", revision=1)]
 
+    _atomic_support: ClassVar[bool] = True
+
     class Input(AntaTest.Input):
         """Input model for the VerifyVxlanFloodVtep test."""
 
-        vlans: dict[VlanId | str, list[IPv4Address]] = Field(min_length=1)
-        """Mapping of VLAN IDs or comma-separated VLAN ranges to their expected flood VTEPs.
+        flood_lists: list[VxlanFloodList] = Field(min_length=1)
+        """VLAN selections and their expected flood VTEPs. Each VLAN may only appear once."""
 
-        Each VLAN may only appear once. An empty peer list requires an empty flood list.
-        """
-
-        @field_validator("vlans")
-        @classmethod
-        def expand_vlan_ranges(cls, vlans: dict[VlanId | str, list[IPv4Address]]) -> dict[VlanId | str, list[IPv4Address]]:
-            """Expand VLAN selections to individual IDs and reject invalid or overlapping ranges."""
-            vlan_id_adapter = TypeAdapter(VlanId)
-            expanded: dict[VlanId | str, list[IPv4Address]] = {}
-            for selection, vteps in vlans.items():
-                for token in str(selection).split(","):
-                    match = re.fullmatch(r"(\d+)(?:\s*-\s*(\d+))?", token.strip())
-                    if match is None:
-                        msg = f"Invalid VLAN selection: {selection}"
+        @model_validator(mode="after")
+        def validate_unique_vlans(self) -> Self:
+            """Reject overlapping VLAN selections across flood lists."""
+            seen: set[int] = set()
+            for flood_list in self.flood_lists:
+                for vlan_id in flood_list.vlan_ids:
+                    if vlan_id in seen:
+                        msg = f"VLAN {vlan_id} is specified more than once"
                         raise ValueError(msg)
-                    start = vlan_id_adapter.validate_python(match[1])
-                    end = vlan_id_adapter.validate_python(match[2]) if match[2] is not None else start
-                    if start > end:
-                        msg = f"Invalid VLAN range: {token.strip()}"
-                        raise ValueError(msg)
-                    for vlan in range(start, end + 1):
-                        if vlan in expanded:
-                            msg = f"VLAN {vlan} is specified more than once"
-                            raise ValueError(msg)
-                        expanded[vlan] = vteps
-            return expanded
+                    seen.add(vlan_id)
+            return self
 
     @AntaTest.anta_test
     def test(self) -> None:
@@ -400,13 +391,15 @@ class VerifyVxlanFloodVtep(AntaTest):
         self.result.is_success()
         flood_map = self.instance_commands[0].json_output.get("floodMap", {})
 
-        for vlan_id, vteps in self.inputs.vlans.items():
-            if (flood_entry := get_value_by_range_key(flood_map, str(vlan_id))) is None:
-                self.result.is_failure(f"VLAN: {vlan_id} - Flood list not found")
-                continue
-            actual = set(flood_entry["vteps"])
-            expected = {str(vtep) for vtep in vteps}
-            if missing := expected - actual:
-                self.result.is_failure(f"VLAN: {vlan_id} - Missing flood VTEP(s): {', '.join(sorted(missing))}")
-            if unexpected := actual - expected:
-                self.result.is_failure(f"VLAN: {vlan_id} - Unexpected flood VTEP(s): {', '.join(sorted(unexpected))}")
+        for flood_list in self.inputs.flood_lists:
+            expected = {str(vtep) for vtep in flood_list.vteps}
+            for vlan_id in flood_list.vlan_ids:
+                result = self.result.add(description=f"VLAN: {vlan_id}", status=AntaTestStatus.SUCCESS)
+                if (flood_entry := flood_map.get(str(vlan_id))) is None:
+                    result.is_failure("Flood list not found")
+                    continue
+                actual = set(flood_entry["vteps"])
+                if missing := expected - actual:
+                    result.is_failure(f"Missing flood VTEP(s): {', '.join(sorted(missing))}")
+                if unexpected := actual - expected:
+                    result.is_failure(f"Unexpected flood VTEP(s): {', '.join(sorted(unexpected))}")
