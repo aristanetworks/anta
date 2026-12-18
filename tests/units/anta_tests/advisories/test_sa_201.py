@@ -543,7 +543,7 @@ def test_combined_upgrade_does_not_recommend_a_component_for_the_old_eos() -> No
 def test_source_metadata_and_command_contract() -> None:
     """Collect only the installed TerminAttr version, never client configuration."""
     assert ADVISORY.sa_number == "0201"
-    assert ADVISORY.last_updated == date(2026, 12, 8)
+    assert ADVISORY.last_updated == date(2026, 12, 17)
     assert tuple(vulnerability.id for vulnerability in ADVISORY.vulnerabilities) == ("CVE-2026-111943",)
     assert ADVISORY.vulnerabilities[0].severity is _AdvisoryVulnerabilitySeverity.CRITICAL
     assert FIXED_RELEASES == EXPECTED_EOS_FIXED_RELEASES
