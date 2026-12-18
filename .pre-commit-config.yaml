@@ -79,7 +79,7 @@ repos:
           - pytest>=9.2.0
           - respx==0.23.1
           - pytest-httpx>=0.36.2
-          - pytest-codspeed>=5.0.4
+          - pytest-codspeed>=5.1.0
           - types-PyYAML==6.0.12.20261206
           - types-requests==2.33.0.20261030
           - types-pyOpenSSL==24.1.0.20240722
