@@ -31,6 +31,14 @@ ANTA** identifies the first release aligned with that revision.
 | Security advisory | Last updated | Introduced in ANTA | Last updated in ANTA | Comment |
 | --- | --- | --- | --- | --- |
 | Security Advisory 0240 | 2026-12-17 | v1.12 | | EOS version assessment; fragment-guard workaround not assessed |
+| Security Advisory 0239 | | N/A | | Arista NG Firewall; EOS is not affected |
+| Security Advisory 0238 | | N/A | | Arista NG Firewall; EOS is not affected |
+| Security Advisory 0237 | | N/A | | Arista NG Firewall; EOS is not affected |
+| Security Advisory 0236 | | N/A | | VeloCloud Edge; EOS is not affected |
+| Security Advisory 0235 | | N/A | | DMF Recorder and Service Node appliances; EOS is not affected |
+| Security Advisory 0234 | | N/A | | DMF Controller Appliance; EOS is not affected |
+| Security Advisory 0233 | | N/A | | DMF Analytics Node Appliance; EOS is not affected |
+| Security Advisory 0232 | | N/A | | CloudVision Portal and CloudVision Sensor; EOS is not affected |
 | Security Advisory 0231 | 2026-12-09 | v1.12 | | Three nginx CVEs; HTTP/HTTPS/TLS prerequisites and persistent SWIX; ACLs not assessed |
 | Security Advisory 0230 | | N/A | | Advance Notice |
 | Security Advisory 0229 | 2026-12-14 | v1.12 | | EOS version and platform assessment; workaround not assessed |
