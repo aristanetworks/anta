@@ -1573,6 +1573,12 @@ Verify whether the device is impacted by Security Advisory 0147.
 
 > [!NOTE]
 >
+> **Notes**
+>
+> Revision 1.4 documents EOS 4.28.15M and later in the 4.28 train as fixed for CVE-2026-60001 and CVE-2026-60002. These EOS fixes take precedence over the reported OpenSSH package version. No 4.28 fix is listed for CVE-2026-59995 or CVE-2026-59996, so that train remains in scope for those two issues.
+
+> [!NOTE]
+>
 > **Security advisory: [Security Advisory 0147](<https://www.arista.com/en/support/advisories-notices/security-advisory/24515-security-advisory-0147>)**
 
 ## SA146
