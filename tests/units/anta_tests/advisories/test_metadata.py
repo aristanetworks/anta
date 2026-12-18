@@ -45,7 +45,7 @@ def test_published_advisory_metadata() -> None:
             SA140,
             "0140",
             "24074-security-advisory-0140",
-            date(2026, 6, 3),
+            date(2026, 12, 14),
             (
                 (
                     "CVE-2026-10040",
@@ -71,7 +71,7 @@ def test_published_advisory_metadata() -> None:
             SA146,
             "0146",
             "24500-security-advisory-0146",
-            date(2026, 8, 19),
+            date(2026, 12, 14),
             (
                 (
                     "GHSA-hrxh-6v49-42gf",

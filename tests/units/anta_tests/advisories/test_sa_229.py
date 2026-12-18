@@ -374,7 +374,7 @@ def test_metadata_and_registration() -> None:
     """Register the published revision and CVE without inventing fixed releases."""
     assert ADVISORY.sa_number == "0229"
     assert ADVISORY.title == "Security Advisory 0229"
-    assert ADVISORY.last_updated == date(2026, 12, 8)
+    assert ADVISORY.last_updated == date(2026, 12, 14)
     assert ADVISORY.url == "https://www.arista.com/en/support/advisories-notices/security-advisory/25220-security-advisory-0229"
     assert tuple((item.id, item.severity) for item in ADVISORY.vulnerabilities) == (("CVE-2026-99288", _AdvisoryVulnerabilitySeverity.HIGH),)
     assert FIXED_RELEASES == ()
