@@ -29,6 +29,7 @@ Affected and Inconclusive are failure, and Error is error.
       extra:
           anta_hide_test_module_description: true
       members:
+        - SA240
         - SA231
         - SA229
         - SA225

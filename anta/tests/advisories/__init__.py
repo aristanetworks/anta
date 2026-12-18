@@ -67,6 +67,7 @@ from anta.tests.advisories.sa_224 import SA224
 from anta.tests.advisories.sa_225 import SA225
 from anta.tests.advisories.sa_229 import SA229
 from anta.tests.advisories.sa_231 import SA231
+from anta.tests.advisories.sa_240 import SA240
 
 if TYPE_CHECKING:
     from anta._advisory.base import _AntaAdvisoryTest
@@ -135,6 +136,7 @@ _ADVISORY_TESTS: tuple[type[_AntaAdvisoryTest], ...] = tuple(
         SA225,
         SA229,
         SA231,
+        SA240,
     )
 )
 
@@ -206,5 +208,6 @@ __all__ = [
     "SA225",
     "SA229",
     "SA231",
+    "SA240",
     "get_catalog",
 ]
