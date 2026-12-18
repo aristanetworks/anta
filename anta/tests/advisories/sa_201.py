@@ -146,7 +146,7 @@ TERMINATTR_EOS_COMPATIBILITY = {
 }
 ADVISORY = _AdvisoryMetadata(
     sa_number="0201",
-    last_updated=date(2026, 12, 8),
+    last_updated=date(2026, 12, 17),
     title="Security Advisory 0201",
     vulnerabilities=(
         _AdvisoryVulnerability(
