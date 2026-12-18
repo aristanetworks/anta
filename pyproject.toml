@@ -88,7 +88,7 @@ benchmark = [
 lint = [
   "codespell>=2.4.3,<2.5.0",
   "pyright",
-  "ruff>=0.17.5,<0.17.7",
+  "ruff>=0.17.5,<0.17.8",
   "types-PyYAML",
   "types-pyOpenSSL",
   "types-requests",
@@ -102,7 +102,7 @@ doc = [
   "griffe-warnings-deprecated~=1.1.2",
   "mike @ git+https://github.com/squidfunk/mike.git@2d4ad799442f4592db8ad53b179bfb33db8c69ac",
   "packaging>=26.3",
-  "zensical==0.1.5",
+  "zensical==0.1.6",
   "mkdocs~=1.6",
   "mkdocs-autorefs~=1.4",
   "mkdocstrings[python]~=1.0.8",

@@ -46,7 +46,7 @@ repos:
           - "<!--|  ~|  -->"
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
+    rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # frozen: v0.17.7
     hooks:
       - id: ruff
         name: Run Ruff linter
@@ -79,7 +79,7 @@ repos:
           - pytest>=9.2.0
           - respx==0.23.1
           - pytest-httpx>=0.36.2
-          - pytest-codspeed>=5.0.4
+          - pytest-codspeed>=5.1.0
           - types-PyYAML==6.0.12.20261206
           - types-requests==2.33.0.20261030
           - types-pyOpenSSL==24.1.0.20240722

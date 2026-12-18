@@ -47,7 +47,8 @@ from anta._eos.version import EOSVersion, parse_eos_version
 from anta.result_manager.models import AntaTestStatus
 from anta.tests.advisories.sa_147 import (
     ADVISORY,
-    CVE_59995_59996_60001_AFFECTED_VERSION_MATRIX,
+    CVE_59995_59996_AFFECTED_VERSION_MATRIX,
+    CVE_60001_AFFECTED_VERSION_MATRIX,
     CVE_60002_AFFECTED_VERSION_MATRIX,
     SA147,
     _assess_client_issue,
@@ -71,6 +72,9 @@ EXPECTED_COMMON_FIXED_RELEASES = (
 )
 EXPECTED_COMMON_REMEDIATION = software_version_plan(EXPECTED_COMMON_FIXED_RELEASES, current_version=EXPECTED_CURRENT_EOS)
 EXPECTED_COMMON_REMEDIATION_4_35_6 = software_version_plan(EXPECTED_COMMON_FIXED_RELEASES, current_version=EOSVersion(4, 35, 6, suffix="M"))
+EXPECTED_CVE_60001_FIXED_RELEASES = (*EXPECTED_COMMON_FIXED_RELEASES, FixedRelease(EOSVersion(4, 28, 15, suffix="M")))
+EXPECTED_CVE_60001_REMEDIATION = software_version_plan(EXPECTED_CVE_60001_FIXED_RELEASES, current_version=EXPECTED_CURRENT_EOS)
+EXPECTED_CVE_60001_REMEDIATION_4_35_6 = software_version_plan(EXPECTED_CVE_60001_FIXED_RELEASES, current_version=EOSVersion(4, 35, 6, suffix="M"))
 EXPECTED_CVE_60002_REMEDIATION = software_version_plan(
     (
         FixedRelease(EOSVersion(4, 37, 0, suffix="F")),
@@ -78,6 +82,7 @@ EXPECTED_CVE_60002_REMEDIATION = software_version_plan(
         FixedRelease(EOSVersion(4, 35, 6, suffix="M")),
         FixedRelease(EOSVersion(4, 34, 8, suffix="M")),
         FixedRelease(EOSVersion(4, 33, 11, suffix="M")),
+        FixedRelease(EOSVersion(4, 28, 15, suffix="M")),
     ),
     current_version=EXPECTED_CURRENT_EOS,
 )
@@ -191,7 +196,7 @@ _DATA: AntaUnitTestData = {
             (
                 (CLIENT_AFFECTED, AntaTestStatus.FAILURE, EXPECTED_COMMON_REMEDIATION),
                 (CLIENT_AFFECTED, AntaTestStatus.FAILURE, EXPECTED_COMMON_REMEDIATION),
-                (SERVER_AFFECTED, AntaTestStatus.FAILURE, EXPECTED_COMMON_REMEDIATION),
+                (SERVER_AFFECTED, AntaTestStatus.FAILURE, EXPECTED_CVE_60001_REMEDIATION),
                 (CLIENT_AFFECTED, AntaTestStatus.FAILURE, EXPECTED_CVE_60002_REMEDIATION),
             ),
         ),
@@ -250,7 +255,7 @@ _DATA: AntaUnitTestData = {
             (
                 (CLIENT_AFFECTED, AntaTestStatus.FAILURE, EXPECTED_COMMON_REMEDIATION),
                 (CLIENT_AFFECTED, AntaTestStatus.FAILURE, EXPECTED_COMMON_REMEDIATION),
-                (SERVER_AFFECTED, AntaTestStatus.FAILURE, EXPECTED_COMMON_REMEDIATION),
+                (SERVER_AFFECTED, AntaTestStatus.FAILURE, EXPECTED_CVE_60001_REMEDIATION),
                 (
                     (
                         "The assessment is inconclusive and the device may be affected. Indications: EOS version '4.35.5M' is affected, "
@@ -282,7 +287,7 @@ _DATA: AntaUnitTestData = {
                 (
                     "The device is affected because EOS version '4.35.6M' is affected, openssh-server '9.9p1' is affected, and the SSH feature is enabled.",
                     AntaTestStatus.FAILURE,
-                    EXPECTED_COMMON_REMEDIATION_4_35_6,
+                    EXPECTED_CVE_60001_REMEDIATION_4_35_6,
                 ),
                 (EOS_4_35_6_NOT_AFFECTED, AntaTestStatus.SUCCESS, None),
             ),
@@ -317,7 +322,7 @@ _DATA: AntaUnitTestData = {
                     AntaTestStatus.ERROR,
                     None,
                 ),
-                (SERVER_AFFECTED, AntaTestStatus.FAILURE, EXPECTED_COMMON_REMEDIATION),
+                (SERVER_AFFECTED, AntaTestStatus.FAILURE, EXPECTED_CVE_60001_REMEDIATION),
                 (
                     CLIENT_PACKAGE_ERROR,
                     AntaTestStatus.ERROR,
@@ -454,11 +459,26 @@ class TestSA147Evidence(unittest.TestCase):
 
     def test_published_eos_affected_ranges(self) -> None:
         matrices = {
-            "CVE-2026-59995, CVE-2026-59996, and CVE-2026-60001": (
-                CVE_59995_59996_60001_AFFECTED_VERSION_MATRIX,
+            "CVE-2026-59995 and CVE-2026-59996": (
+                CVE_59995_59996_AFFECTED_VERSION_MATRIX,
                 (
                     ("4.36.2F", True),
                     ("4.36.3F", False),
+                    ("4.35.6M", True),
+                    ("4.35.7M", False),
+                    ("4.34.8M", True),
+                    ("4.34.9M", False),
+                    ("4.33.10M", True),
+                    ("4.33.11M", False),
+                    ("4.32.99M", True),
+                    ("4.37.0F", False),
+                ),
+            ),
+            "CVE-2026-60001": (
+                CVE_60001_AFFECTED_VERSION_MATRIX,
+                (
+                    ("4.36.2F", True),
+                    ("4.36.3M", False),
                     ("4.35.6M", True),
                     ("4.35.7M", False),
                     ("4.34.8M", True),
@@ -501,7 +521,7 @@ class TestSA147Assessment(unittest.TestCase):
         result = _assess_client_issue(
             vulnerability_id="CVE-test",
             eos_version=eos_version_fact("4.35.5M"),
-            affected_versions=CVE_59995_59996_60001_AFFECTED_VERSION_MATRIX,
+            affected_versions=CVE_59995_59996_AFFECTED_VERSION_MATRIX,
             package_version=client_version_fact("9.9p1"),
         )
 
@@ -559,7 +579,7 @@ class TestSA147Assessment(unittest.TestCase):
             return _assess_server_issue(
                 vulnerability_id="CVE-test",
                 eos_version=eos_version_fact("4.35.5M"),
-                affected_versions=CVE_59995_59996_60001_AFFECTED_VERSION_MATRIX,
+                affected_versions=CVE_60001_AFFECTED_VERSION_MATRIX,
                 package_version=server_version_fact(package),
                 ssh_server=ssh_server_fact(config, unsupported=unsupported),
             )
@@ -689,3 +709,48 @@ async def test_published_upgrade_guidance_for_every_cve(eos: str, vulnerability_
     assert atomic.remediation is not None
     expected_message = cve_60002_message if vulnerability_id == "CVE-2026-60002" else common_message
     assert render_remediation_plain(atomic.remediation) == expected_message
+
+
+@pytest.mark.parametrize(
+    ("eos", "fixed"),
+    [
+        ("4.27.99M", False),
+        ("4.28.14M", False),
+        ("4.28.14.1M", False),
+        ("4.28.15M", True),
+        ("4.28.15.1M", True),
+        ("4.28.16M", True),
+        ("4.29.0F", False),
+        ("4.32.99M", False),
+    ],
+)
+@pytest.mark.parametrize("package", ["9.9p1", None])
+async def test_4_28_backport_is_specific_to_server_and_ssh_client(eos: str, fixed: bool, package: str | None) -> None:
+    """Honor the EOS backport even with older or unavailable packages; keep other CVEs and trains affected."""
+    device = OfflineAntaDevice("unit-test")
+    device.version = parse_eos_version(eos).unwrap()
+    await device.refresh()
+    eos_data = sa147_eos_data(version_output(eos=eos, client=package, server=package), "" if package else "unexpected output")
+    instance = SA147(device=device, eos_data=eos_data)
+    await instance.test()
+
+    for atomic in instance.result.atomic_results:
+        assert isinstance(atomic, _AdvisoryAtomicTestResult)
+        vulnerability_ids = _get_atomic_vulnerability_ids(atomic)
+        assert vulnerability_ids is not None
+        vulnerability_id = vulnerability_ids[0]
+        backported = vulnerability_id in {"CVE-2026-60001", "CVE-2026-60002"}
+        if fixed and backported:
+            assert atomic.result is AntaTestStatus.SUCCESS
+            assert atomic.messages == [f"The device is not affected because EOS version '{eos}' is outside the affected releases."]
+            assert atomic.remediation is None
+        elif package is None:
+            assert atomic.result is AntaTestStatus.ERROR
+            assert "OpenSSH" in atomic.messages[0]
+            assert atomic.remediation is None
+        else:
+            assert atomic.result is AntaTestStatus.FAILURE
+            assert f"EOS version '{eos}' is affected" in atomic.messages[0]
+            assert atomic.remediation is not None
+            guidance = render_remediation_plain(atomic.remediation)
+            assert ("EOS 4.28.15M" in guidance) is (backported and device.version.minor <= 28)
