@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Arista Networks, Inc.
 # Use of this source code is governed by the Apache License 2.0
 # that can be found in the LICENSE file.
-"""ANTA test for Arista Security Advisory 147, revision 1.2."""
+"""ANTA test for Arista Security Advisory 147, revision 1.4."""
 
 from __future__ import annotations
 
@@ -54,12 +54,16 @@ from anta.decorators import preview_test_class
 
 OPENSSH_VERSION_PATTERN = re.compile(r"^(?P<major>\d+)\.(?P<minor>\d+)(?:p(?P<patch>\d+))?(?:[^\d].*)?$")
 
-CVE_59995_59996_60001_FIXED_RELEASES = (
+CVE_59995_59996_FIXED_RELEASES = (
     FixedRelease(EOSVersion(4, 37, 0, suffix="F")),
     FixedRelease(EOSVersion(4, 36, 3, suffix="M")),
     FixedRelease(EOSVersion(4, 35, 7, suffix="M")),
     FixedRelease(EOSVersion(4, 34, 9, suffix="M")),
     FixedRelease(EOSVersion(4, 33, 11, suffix="M")),
+)
+CVE_60001_FIXED_RELEASES = (
+    *CVE_59995_59996_FIXED_RELEASES,
+    FixedRelease(EOSVersion(4, 28, 15, suffix="M")),
 )
 CVE_60002_FIXED_RELEASES = (
     FixedRelease(EOSVersion(4, 37, 0, suffix="F")),
@@ -67,25 +71,37 @@ CVE_60002_FIXED_RELEASES = (
     FixedRelease(EOSVersion(4, 35, 6, suffix="M")),
     FixedRelease(EOSVersion(4, 34, 8, suffix="M")),
     FixedRelease(EOSVersion(4, 33, 11, suffix="M")),
+    FixedRelease(EOSVersion(4, 28, 15, suffix="M")),
 )
-CVE_59995_59996_60001_AFFECTED_VERSION_MATRIX: tuple[VersionRule, ...] = (
+CVE_59995_59996_AFFECTED_VERSION_MATRIX: tuple[VersionRule, ...] = (
     VersionRule(major=4, minor=36, patch_lte=2),
     VersionRule(major=4, minor=35, patch_lte=6),
     VersionRule(major=4, minor=34, patch_lte=8),
     VersionRule(major=4, minor=33, patch_lte=10),
     VersionRule(major=4, minor_lt=33),
 )
+CVE_60001_AFFECTED_VERSION_MATRIX: tuple[VersionRule, ...] = (
+    VersionRule(major=4, minor=36, patch_lte=2),
+    VersionRule(major=4, minor=35, patch_lte=6),
+    VersionRule(major=4, minor=34, patch_lte=8),
+    VersionRule(major=4, minor=33, patch_lte=10),
+    VersionRule(major=4, minor_gte=29, minor_lt=33),
+    VersionRule(major=4, minor=28, patch_lt=15),
+    VersionRule(major=4, minor_lt=28),
+)
 CVE_60002_AFFECTED_VERSION_MATRIX: tuple[VersionRule, ...] = (
     VersionRule(major=4, minor=36, patch_lte=2),
     VersionRule(major=4, minor=35, patch_lte=5),
     VersionRule(major=4, minor=34, patch_lte=7),
     VersionRule(major=4, minor=33, patch_lte=10),
-    VersionRule(major=4, minor_lt=33),
+    VersionRule(major=4, minor_gte=29, minor_lt=33),
+    VersionRule(major=4, minor=28, patch_lt=15),
+    VersionRule(major=4, minor_lt=28),
 )
 ADVISORY = _AdvisoryMetadata(
     sa_number="0147",
     title="Security Advisory 0147",
-    last_updated=date(2026, 10, 16),
+    last_updated=date(2026, 12, 14),
     vulnerabilities=(
         _AdvisoryVulnerability(
             id="CVE-2026-59995",
@@ -221,6 +237,12 @@ class SA147(OptionalCommandsMixin, _AntaAdvisoryTest):
       but whether operators connect only to trusted servers cannot be determined.
     * Error: Required EOS, OpenSSH package, SSH server, or strict host-key checking state cannot be determined.
 
+    Notes
+    -----
+    Revision 1.4 documents EOS 4.28.15M and later in the 4.28 train as fixed for CVE-2026-60001 and CVE-2026-60002.
+    These EOS fixes take precedence over the reported OpenSSH package version. No 4.28 fix is listed for CVE-2026-59995 or CVE-2026-59996,
+    so that train remains in scope for those two issues.
+
     Examples
     --------
     ```yaml
@@ -252,22 +274,22 @@ class SA147(OptionalCommandsMixin, _AntaAdvisoryTest):
             _assess_client_issue(
                 vulnerability_id=vulnerability_ids[0],
                 eos_version=facts.version,
-                affected_versions=CVE_59995_59996_60001_AFFECTED_VERSION_MATRIX,
-                fixed_releases=CVE_59995_59996_60001_FIXED_RELEASES,
+                affected_versions=CVE_59995_59996_AFFECTED_VERSION_MATRIX,
+                fixed_releases=CVE_59995_59996_FIXED_RELEASES,
                 package_version=facts.client_version,
             ),
             _assess_client_issue(
                 vulnerability_id=vulnerability_ids[1],
                 eos_version=facts.version,
-                affected_versions=CVE_59995_59996_60001_AFFECTED_VERSION_MATRIX,
-                fixed_releases=CVE_59995_59996_60001_FIXED_RELEASES,
+                affected_versions=CVE_59995_59996_AFFECTED_VERSION_MATRIX,
+                fixed_releases=CVE_59995_59996_FIXED_RELEASES,
                 package_version=facts.client_version,
             ),
             _assess_server_issue(
                 vulnerability_id=vulnerability_ids[2],
                 eos_version=facts.version,
-                affected_versions=CVE_59995_59996_60001_AFFECTED_VERSION_MATRIX,
-                fixed_releases=CVE_59995_59996_60001_FIXED_RELEASES,
+                affected_versions=CVE_60001_AFFECTED_VERSION_MATRIX,
+                fixed_releases=CVE_60001_FIXED_RELEASES,
                 package_version=facts.server_version,
                 ssh_server=facts.ssh_server,
             ),

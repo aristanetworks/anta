@@ -114,7 +114,7 @@ ANTA** identifies the first release aligned with that revision.
 | Security Advisory 0150 | 2026-09-09 | v1.10 | | |
 | Security Advisory 0149 | 2026-09-09 | v1.10 | | |
 | Security Advisory 0148 | | N/A | | Advance Notice |
-| Security Advisory 0147 | 2026-10-16 | v1.10 | v1.12 | |
+| Security Advisory 0147 | 2026-12-14 | v1.10 | v1.12 | |
 | Security Advisory 0146 | 2026-08-19 | v1.10 | | |
 | Security Advisories 0145–0143 | | TBD | | |
 | Security Advisory 0142 | 2026-08-10 | v1.10 | | |
