@@ -65,7 +65,7 @@ Verify whether the device is impacted by Security Advisory 0229 (NoisyTCP).
 >
 > The event-handler workaround and effective receive-queue settings are not assessed. An in-scope device is reported as Affected regardless of workaround application. This conservative coverage limit does not imply that the workaround is ineffective. Assessment uses refreshed device metadata and collects no additional commands. Consult the advisory to apply and verify the workaround.
 >
-> Revision 1.4 publishes no fixed EOS releases or hotfix. Following the advisory software-version policy, affected trains from 4.21 through 4.37 remain open-ended until fixed releases are published, while preserving the 4.21.3F introduction boundary. Later patches and hotfixes in those trains are conservatively reported as Affected even when they exceed the listed maxima. This policy does not establish that every later release contains the vulnerability. Remediation recommends a fixed release when one is published; consult the advisory for the current workaround and its management-interface disruption warning.
+> Revision 1.6 publishes no fixed EOS releases or hotfix. Following the advisory software-version policy, affected trains from 4.21 through 4.37 remain open-ended until fixed releases are published, while preserving the 4.21.3F introduction boundary. Later patches and hotfixes in those trains are conservatively reported as Affected even when they exceed the listed maxima. This policy does not establish that every later release contains the vulnerability. Remediation recommends a fixed release when one is published; consult the advisory for the current workaround and its management-interface disruption warning.
 
 > [!NOTE]
 >

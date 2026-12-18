@@ -12,7 +12,7 @@ The following matrix shows the Arista security advisories supported by ANTA. Pub
 | --- | --- | --- | --- | --- |
 | Security Advisory 0231 | 2026-12-09 | v1.12 |  | Three nginx CVEs; HTTP/HTTPS/TLS prerequisites and persistent SWIX; ACLs not assessed |
 | Security Advisory 0230 |  | N/A |  | Advance Notice |
-| Security Advisory 0229 | 2026-12-08 | v1.12 |  | EOS version and platform assessment; workaround not assessed |
+| Security Advisory 0229 | 2026-12-14 | v1.12 |  | EOS version and platform assessment; workaround not assessed |
 | Security Advisory 0228 |  | N/A |  | Does not affect EOS; not covered by ANTA |
 | Security Advisory 0227 |  | N/A |  | Wi-Fi Access Points; not covered by ANTA |
 | Security Advisory 0226 |  | N/A |  | CloudVision Appliance, DMF and AGNI server hardware; not covered by ANTA |
@@ -95,12 +95,14 @@ The following matrix shows the Arista security advisories supported by ANTA. Pub
 | Security Advisory 0149 | 2026-09-09 | v1.10 |  |  |
 | Security Advisory 0148 |  | N/A |  | Advance Notice |
 | Security Advisory 0147 | 2026-12-14 | v1.10 | v1.12 |  |
-| Security Advisory 0146 | 2026-08-19 | v1.10 |  |  |
+| Security Advisory 0146 | 2026-12-14 | v1.10 |  |  |
 | Security Advisories 0145–0143 |  | TBD |  |  |
 | Security Advisory 0142 | 2026-08-10 | v1.10 |  |  |
 | Security Advisory 0141 |  | TBD |  |  |
-| Security Advisory 0140 | 2026-06-03 | v1.10 |  |  |
-| Security Advisories 0139–0118 |  | TBD |  |  |
+| Security Advisory 0140 | 2026-12-14 | v1.10 |  |  |
+| Security Advisory 0139 |  | TBD |  |  |
+| Security Advisory 0138 |  | N/A |  | VeloCloud Orchestrator and Gateway; EOS is not affected |
+| Security Advisories 0137–0118 |  | TBD |  |  |
 | Security Advisory 0117 | 2025-05-20 | v1.10 |  |  |
 | Security Advisories 0116–0061 |  | TBD |  |  |
 | Security Advisory 0060 |  | N/A |  | Not Published |
