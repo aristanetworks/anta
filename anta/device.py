@@ -13,7 +13,7 @@ from collections import OrderedDict, defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
 from time import monotonic
-from typing import TYPE_CHECKING, Any, ClassVar, Literal, Protocol
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, Protocol, cast
 
 import asyncssh
 import httpcore
@@ -933,7 +933,9 @@ class AsyncEOSDevice(AntaDevice):
         async with asyncssh.connect(
             host=self._ssh_opts.host,
             port=self._ssh_opts.port,
-            tunnel=self._ssh_opts.tunnel,
+            # TODO: Revisit this cast when AsyncSSH narrows its tunnel annotation.
+            # ANTA leaves the tunnel unset when building the options, so ProxyJump supplies a string or None.
+            tunnel=cast("str | None", self._ssh_opts.tunnel),
             family=self._ssh_opts.family,
             local_addr=self._ssh_opts.local_addr,
             options=self._ssh_opts,
