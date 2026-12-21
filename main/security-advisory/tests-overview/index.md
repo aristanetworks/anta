@@ -40,7 +40,7 @@ The following matrix shows the Arista security advisories supported by ANTA. Pub
 | Security Advisory 0204 |  | N/A |  | Advance Notice |
 | Security Advisory 0203 |  | N/A |  | Arista NDR; not covered by ANTA |
 | Security Advisory 0202 |  | N/A |  | VeloCloud; not covered by ANTA |
-| Security Advisory 0201 | 2026-12-08 | v1.11 | v1.12 |  |
+| Security Advisory 0201 | 2026-12-17 | v1.11 | v1.12 |  |
 | Security Advisory 0200 |  | N/A |  | PHP in Arista cloud services; not covered by ANTA |
 | Security Advisory 0199 |  | N/A |  | VeloCloud; not covered by ANTA |
 | Security Advisory 0198 |  | N/A |  | Wi-Fi Access Points; not covered by ANTA |
