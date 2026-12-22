@@ -270,6 +270,53 @@ class TestAntaCatalog:
         assert len(all_unique_tests) == 11
         assert catalog.indexes_built is True
 
+    def test_build_indexes_warns_on_duplicate_definitions(self, caplog: pytest.LogCaptureFixture) -> None:
+        """Warn once for identical definitions while retaining different inputs and tags."""
+        duplicate = {"minimum": 10, "filters": {"tags": ["leaf", "spine"]}}
+        catalog = AntaCatalog.from_list(
+            [
+                (VerifyUptime, duplicate),
+                (VerifyUptime, duplicate),
+                (VerifyUptime, duplicate),
+                (VerifyUptime, duplicate | {"minimum": 20}),
+                (VerifyUptime, duplicate | {"filters": {"tags": ["other"]}}),
+                (VerifyUptime, duplicate | {"result_overwrite": {"description": "Another report"}}),
+            ]
+        )
+        catalog.build_indexes()
+
+        assert caplog.messages == ["Duplicate test definition VerifyUptime occurs 3 times in the catalog; it will be executed only once per device."]
+        assert len(catalog.tests) == 6
+        assert len(catalog.get_tests_by_tags({"leaf"})) == 3
+        assert len(catalog.get_tests_by_tags({"spine"})) == 3
+        assert len(catalog.get_tests_by_tags({"other"})) == 1
+
+    def test_build_indexes_warns_on_normalized_duplicate_definitions(self, caplog: pytest.LogCaptureFixture) -> None:
+        """Warn when empty and omitted result overrides resolve to the same definition."""
+        catalog = AntaCatalog.from_dict({"anta.tests.system": [{"VerifyUptime": {"minimum": 10}}, {"VerifyUptime": {"minimum": 10, "result_overwrite": {}}}]})
+        catalog.build_indexes()
+
+        assert caplog.messages == ["Duplicate test definition VerifyUptime occurs 2 times in the catalog; it will be executed only once per device."]
+        assert len(catalog.get_tests_by_tags(set())) == 1
+        assert len(catalog.tests) == 2
+
+    def test_build_indexes_ignores_unselected_duplicate_definitions(self, caplog: pytest.LogCaptureFixture) -> None:
+        """Do not warn about tests excluded by the requested test filter."""
+        catalog = AntaCatalog.from_list([(VerifyUptime, {"minimum": 10}), (VerifyUptime, {"minimum": 10}), (VerifyCoredump, None)])
+        catalog.build_indexes({"VerifyCoredump"})
+
+        assert caplog.messages == []
+        assert len(catalog.get_tests_by_tags(set())) == 1
+
+    def test_build_indexes_does_not_warn_for_repeated_builds(self, caplog: pytest.LogCaptureFixture) -> None:
+        """Rebuilding indexes must not mistake existing index entries for catalog duplicates."""
+        catalog = AntaCatalog.from_list([(VerifyUptime, {"minimum": 10}), (VerifyUptime, {"minimum": 20})])
+        catalog.build_indexes()
+        catalog.build_indexes()
+
+        assert caplog.messages == []
+        assert len(catalog.get_tests_by_tags(set())) == 2
+
     def test_build_indexes_filtered(self) -> None:
         """Test AntaCatalog.build_indexes()."""
         catalog: AntaCatalog = AntaCatalog.parse(DATA_DIR / "test_catalog_with_tags.yml")
