@@ -8,7 +8,7 @@ from __future__ import annotations
 import importlib
 import logging
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 from inspect import isclass
 from itertools import chain
 from json import load as json_load
@@ -485,10 +485,11 @@ class AntaCatalog:
 
         Once the indexes are built, the `indexes_built` attribute is set to True.
         """
-        for test in self.tests:
-            # Skip tests that are not in the specified filtered_tests set
-            if filtered_tests and test.test.name not in filtered_tests:
-                continue
+        # Use the same test definition equality and hashing as the indexes to detect duplicates.
+        selected_tests = (test for test in self.tests if not filtered_tests or test.test.name in filtered_tests)
+        for test, count in Counter(selected_tests).items():
+            if count > 1:
+                logger.warning("Duplicate test definition %s occurs %d times in the catalog; it will be executed only once per device.", test.test.name, count)
 
             # Indexing by tag
             if test.inputs.filters and (test_tags := test.inputs.filters.tags):

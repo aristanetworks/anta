@@ -222,6 +222,10 @@ anta.tests:
 
 [This test catalog example](https://github.com/aristanetworks/anta/blob/main/examples/tests.yaml) is maintained with all non-advisory tests defined in the `anta.tests` Python module.
 
+### Duplicate test definitions
+
+When preparing selected tests for execution, ANTA logs a warning if the catalog contains identical test definitions (the same test and inputs). An identical definition is executed only once per device, regardless of how many times it appears in the catalog. Definitions with different inputs, including different tags or result overrides, remain distinct. The catalog itself is not modified.
+
 ### Test tags
 
 All tests can be defined with a list of user defined tags. These tags will be mapped with device tags: when at least one tag is defined for a test, this test will only be executed on devices with the same tag. If a test is defined in the catalog without any tags, the test will be executed on all devices.
