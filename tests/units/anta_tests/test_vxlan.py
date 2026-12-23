@@ -14,6 +14,7 @@ from anta.tests.vxlan import (
     VerifyVxlan1Interface,
     VerifyVxlan1VVTEPIPAddresses,
     VerifyVxlanConfigSanity,
+    VerifyVxlanFloodVtep,
     VerifyVxlanVniBinding,
     VerifyVxlanVtep,
 )
@@ -407,6 +408,233 @@ DATA: AntaUnitTestData = {
         "expected": {
             "result": AntaTestStatus.FAILURE,
             "messages": ["Interface: Vxlan1 - Incorrect VVTEP IPv6 address - Expected: fd00:dc:1::1 Actual: fd00:dc:1::2"],
+        },
+    },
+    # Genuine revision-1 eAPI result payloads from cEOS 4.37.0F, VLAN 10.
+    (VerifyVxlanFloodVtep, "success-ceos-sw1"): {
+        "eos_data": [{"floodMap": {"10": {"vteps": ["198.51.100.2"]}}}],
+        "inputs": {"flood_lists": [{"vlans": 10, "vteps": ["198.51.100.2"]}]},
+        "expected": {
+            "result": AntaTestStatus.SUCCESS,
+            "atomic_results": [
+                {"description": "VLAN: 10", "result": AntaTestStatus.SUCCESS},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "success-ceos-sw2"): {
+        "eos_data": [{"floodMap": {"10": {"vteps": ["198.51.100.1"]}}}],
+        "inputs": {"flood_lists": [{"vlans": 10, "vteps": ["198.51.100.1"]}]},
+        "expected": {
+            "result": AntaTestStatus.SUCCESS,
+            "atomic_results": [
+                {"description": "VLAN: 10", "result": AntaTestStatus.SUCCESS},
+            ],
+        },
+    },
+    # Additional synthetic cases use the captured floodMap/vteps schema.
+    (VerifyVxlanFloodVtep, "success-vlan-range-and-unordered-peers"): {
+        "eos_data": [
+            {
+                "floodMap": {
+                    "100": {"vteps": ["3.3.3.3"]},
+                    "101": {"vteps": ["11.1.1.1", "11.1.1.2"]},
+                    "102": {"vteps": ["11.1.1.1", "11.1.1.2"]},
+                    "103": {"vteps": ["11.1.1.1", "11.1.1.2"]},
+                }
+            }
+        ],
+        "inputs": {"flood_lists": [{"vlans": 100, "vteps": ["3.3.3.3"]}, {"vlans": "101-103", "vteps": ["11.1.1.2", "11.1.1.1"]}]},
+        "expected": {
+            "result": AntaTestStatus.SUCCESS,
+            "atomic_results": [
+                {"description": "VLAN: 100", "result": AntaTestStatus.SUCCESS},
+                {"description": "VLAN: 101", "result": AntaTestStatus.SUCCESS},
+                {"description": "VLAN: 102", "result": AntaTestStatus.SUCCESS},
+                {"description": "VLAN: 103", "result": AntaTestStatus.SUCCESS},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "success-mixed-vlan-selection"): {
+        "eos_data": [{"floodMap": {key: {"vteps": ["198.51.100.2"]} for key in ("10", "20", "100", "200", "710", "711")}}],
+        "inputs": {"flood_lists": [{"vlans": "10,20,100,200,710-711", "vteps": ["198.51.100.2"]}]},
+        "expected": {
+            "result": AntaTestStatus.SUCCESS,
+            "atomic_results": [
+                {"description": "VLAN: 10", "result": AntaTestStatus.SUCCESS},
+                {"description": "VLAN: 20", "result": AntaTestStatus.SUCCESS},
+                {"description": "VLAN: 100", "result": AntaTestStatus.SUCCESS},
+                {"description": "VLAN: 200", "result": AntaTestStatus.SUCCESS},
+                {"description": "VLAN: 710", "result": AntaTestStatus.SUCCESS},
+                {"description": "VLAN: 711", "result": AntaTestStatus.SUCCESS},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "failure-mixed-vlan-selection"): {
+        "eos_data": [{"floodMap": {"10": {"vteps": ["198.51.100.2"]}, "20": {"vteps": ["198.51.100.1"]}, "710": {"vteps": ["198.51.100.2"]}}}],
+        "inputs": {"flood_lists": [{"vlans": "10,20,710-711", "vteps": ["198.51.100.2"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["VLAN: 20 - Missing flood VTEP(s): 198.51.100.2", "VLAN: 20 - Unexpected flood VTEP(s): 198.51.100.1", "VLAN: 711 - Flood list not found"],
+            "atomic_results": [
+                {"description": "VLAN: 10", "result": AntaTestStatus.SUCCESS},
+                {
+                    "description": "VLAN: 20",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": ["Missing flood VTEP(s): 198.51.100.2", "Unexpected flood VTEP(s): 198.51.100.1"],
+                },
+                {"description": "VLAN: 710", "result": AntaTestStatus.SUCCESS},
+                {"description": "VLAN: 711", "result": AntaTestStatus.FAILURE, "messages": ["Flood list not found"]},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "failure-missing-vlan-in-range"): {
+        "eos_data": [{"floodMap": {"101": {"vteps": ["11.1.1.1"]}, "103": {"vteps": ["11.1.1.1"]}}}],
+        "inputs": {"flood_lists": [{"vlans": "101-103", "vteps": ["11.1.1.1"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["VLAN: 102 - Flood list not found"],
+            "atomic_results": [
+                {"description": "VLAN: 101", "result": AntaTestStatus.SUCCESS},
+                {"description": "VLAN: 102", "result": AntaTestStatus.FAILURE, "messages": ["Flood list not found"]},
+                {"description": "VLAN: 103", "result": AntaTestStatus.SUCCESS},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "failure-vlan-peer-mismatch"): {
+        "eos_data": [{"floodMap": {"102": {"vteps": ["11.1.1.1", "11.1.1.3"]}}}],
+        "inputs": {"flood_lists": [{"vlans": 102, "vteps": ["11.1.1.1", "11.1.1.2"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["VLAN: 102 - Missing flood VTEP(s): 11.1.1.2", "VLAN: 102 - Unexpected flood VTEP(s): 11.1.1.3"],
+            "atomic_results": [
+                {
+                    "description": "VLAN: 102",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": ["Missing flood VTEP(s): 11.1.1.2", "Unexpected flood VTEP(s): 11.1.1.3"],
+                },
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "success-ignore-other-vlans"): {
+        "eos_data": [{"floodMap": {"100": {"vteps": ["3.3.3.3"]}, "101": {"vteps": ["11.1.1.1"]}}}],
+        "inputs": {"flood_lists": [{"vlans": 100, "vteps": ["3.3.3.3"]}]},
+        "expected": {
+            "result": AntaTestStatus.SUCCESS,
+            "atomic_results": [
+                {"description": "VLAN: 100", "result": AntaTestStatus.SUCCESS},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "failure-missing-vtep"): {
+        "eos_data": [{"floodMap": {"100": {"vteps": ["11.1.1.1"]}}}],
+        "inputs": {"flood_lists": [{"vlans": 100, "vteps": ["11.1.1.1", "11.1.1.2"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["VLAN: 100 - Missing flood VTEP(s): 11.1.1.2"],
+            "atomic_results": [
+                {"description": "VLAN: 100", "result": AntaTestStatus.FAILURE, "messages": ["Missing flood VTEP(s): 11.1.1.2"]},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "failure-unexpected-vtep"): {
+        "eos_data": [{"floodMap": {"100": {"vteps": ["11.1.1.3", "11.1.1.2", "11.1.1.1"]}}}],
+        "inputs": {"flood_lists": [{"vlans": 100, "vteps": ["11.1.1.1"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["VLAN: 100 - Unexpected flood VTEP(s): 11.1.1.2, 11.1.1.3"],
+            "atomic_results": [
+                {"description": "VLAN: 100", "result": AntaTestStatus.FAILURE, "messages": ["Unexpected flood VTEP(s): 11.1.1.2, 11.1.1.3"]},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "failure-wrong-vlan"): {
+        "eos_data": [{"floodMap": {"100": {"vteps": ["11.1.1.1"]}, "101": {"vteps": ["11.1.1.2"]}}}],
+        "inputs": {"flood_lists": [{"vlans": 100, "vteps": ["11.1.1.2"]}, {"vlans": 101, "vteps": ["11.1.1.1"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": [
+                "VLAN: 100 - Missing flood VTEP(s): 11.1.1.2",
+                "VLAN: 100 - Unexpected flood VTEP(s): 11.1.1.1",
+                "VLAN: 101 - Missing flood VTEP(s): 11.1.1.1",
+                "VLAN: 101 - Unexpected flood VTEP(s): 11.1.1.2",
+            ],
+            "atomic_results": [
+                {
+                    "description": "VLAN: 100",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": ["Missing flood VTEP(s): 11.1.1.2", "Unexpected flood VTEP(s): 11.1.1.1"],
+                },
+                {
+                    "description": "VLAN: 101",
+                    "result": AntaTestStatus.FAILURE,
+                    "messages": ["Missing flood VTEP(s): 11.1.1.1", "Unexpected flood VTEP(s): 11.1.1.2"],
+                },
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "failure-missing-vlan"): {
+        "eos_data": [{"floodMap": {"100": {"vteps": ["3.3.3.3"]}}}],
+        "inputs": {"flood_lists": [{"vlans": 101, "vteps": ["11.1.1.1"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["VLAN: 101 - Flood list not found"],
+            "atomic_results": [
+                {"description": "VLAN: 101", "result": AntaTestStatus.FAILURE, "messages": ["Flood list not found"]},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "failure-empty-table"): {
+        "eos_data": [{"floodMap": {}}],
+        "inputs": {"flood_lists": [{"vlans": 100, "vteps": ["3.3.3.3"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["VLAN: 100 - Flood list not found"],
+            "atomic_results": [
+                {"description": "VLAN: 100", "result": AntaTestStatus.FAILURE, "messages": ["Flood list not found"]},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "success-empty-flood-list"): {
+        "eos_data": [{"floodMap": {"100": {"vteps": []}}}],
+        "inputs": {"flood_lists": [{"vlans": 100, "vteps": []}]},
+        "expected": {
+            "result": AntaTestStatus.SUCCESS,
+            "atomic_results": [
+                {"description": "VLAN: 100", "result": AntaTestStatus.SUCCESS},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "failure-empty-flood-list"): {
+        "eos_data": [{"floodMap": {"100": {"vteps": []}}}],
+        "inputs": {"flood_lists": [{"vlans": 100, "vteps": ["3.3.3.3"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["VLAN: 100 - Missing flood VTEP(s): 3.3.3.3"],
+            "atomic_results": [
+                {"description": "VLAN: 100", "result": AntaTestStatus.FAILURE, "messages": ["Missing flood VTEP(s): 3.3.3.3"]},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "failure-expected-empty-flood-list"): {
+        "eos_data": [{"floodMap": {"100": {"vteps": ["3.3.3.3"]}}}],
+        "inputs": {"flood_lists": [{"vlans": 100, "vteps": []}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["VLAN: 100 - Unexpected flood VTEP(s): 3.3.3.3"],
+            "atomic_results": [
+                {"description": "VLAN: 100", "result": AntaTestStatus.FAILURE, "messages": ["Unexpected flood VTEP(s): 3.3.3.3"]},
+            ],
+        },
+    },
+    (VerifyVxlanFloodVtep, "failure-empty-output"): {
+        "eos_data": [{}],
+        "inputs": {"flood_lists": [{"vlans": 100, "vteps": []}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["VLAN: 100 - Flood list not found"],
+            "atomic_results": [
+                {"description": "VLAN: 100", "result": AntaTestStatus.FAILURE, "messages": ["Flood list not found"]},
+            ],
         },
     },
 }
