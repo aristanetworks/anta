@@ -88,7 +88,7 @@ benchmark = [
 lint = [
   "codespell>=2.4.3,<2.5.0",
   "pyright",
-  "ruff>=0.17.5,<0.17.8",
+  "ruff>=0.17.5,<0.17.9",
   "types-PyYAML",
   "types-pyOpenSSL",
   "types-requests",
