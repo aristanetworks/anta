@@ -498,12 +498,16 @@ class AntaCatalog:
 
         # Avoid hashing every definition again when indexing found no duplicates.
         if possible_duplicates:
-            selected_tests = (test for test in self.tests if not filtered_tests or test.test.name in filtered_tests)
-            for test, count in Counter(selected_tests).items():
-                if count > 1:
-                    logger.warning("Duplicate test definition %s occurs %d times in the catalog; it will be executed only once per device.", test.test.name, count)
+            self._warn_duplicate_definitions(filtered_tests)
 
         self.indexes_built = True
+
+    def _warn_duplicate_definitions(self, filtered_tests: set[str] | None) -> None:
+        """Warn once per repeated definition in the current test selection."""
+        selected_tests = (test for test in self.tests if not filtered_tests or test.test.name in filtered_tests)
+        for test, count in Counter(selected_tests).items():
+            if count > 1:
+                logger.warning("Duplicate test definition %s occurs %d times in the catalog; it will be executed only once per device.", test.test.name, count)
 
     def clear_indexes(self) -> None:
         """Clear this AntaCatalog instance indexes."""
