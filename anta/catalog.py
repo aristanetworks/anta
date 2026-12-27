@@ -485,18 +485,23 @@ class AntaCatalog:
 
         Once the indexes are built, the `indexes_built` attribute is set to True.
         """
-        # Use the same test definition equality and hashing as the indexes to detect duplicates.
-        selected_tests = (test for test in self.tests if not filtered_tests or test.test.name in filtered_tests)
-        for test, count in Counter(selected_tests).items():
-            if count > 1:
-                logger.warning("Duplicate test definition %s occurs %d times in the catalog; it will be executed only once per device.", test.test.name, count)
+        possible_duplicates = False
+        for test in self.tests:
+            if filtered_tests and test.test.name not in filtered_tests:
+                continue
+            test_tags = test.inputs.filters.tags if test.inputs.filters else None
+            for tag in test_tags or (None,):
+                indexed_tests = self.tag_to_tests[tag]
+                previous_count = len(indexed_tests)
+                indexed_tests.add(test)
+                possible_duplicates |= len(indexed_tests) == previous_count
 
-            # Indexing by tag
-            if test.inputs.filters and (test_tags := test.inputs.filters.tags):
-                for tag in test_tags:
-                    self.tag_to_tests[tag].add(test)
-            else:
-                self.tag_to_tests[None].add(test)
+        # Avoid hashing every definition again when indexing found no duplicates.
+        if possible_duplicates:
+            selected_tests = (test for test in self.tests if not filtered_tests or test.test.name in filtered_tests)
+            for test, count in Counter(selected_tests).items():
+                if count > 1:
+                    logger.warning("Duplicate test definition %s occurs %d times in the catalog; it will be executed only once per device.", test.test.name, count)
 
         self.indexes_built = True
 
