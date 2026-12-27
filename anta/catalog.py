@@ -8,7 +8,7 @@ from __future__ import annotations
 import importlib
 import logging
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 from inspect import isclass
 from itertools import chain
 from json import load as json_load
@@ -485,19 +485,29 @@ class AntaCatalog:
 
         Once the indexes are built, the `indexes_built` attribute is set to True.
         """
+        possible_duplicates = False
         for test in self.tests:
-            # Skip tests that are not in the specified filtered_tests set
             if filtered_tests and test.test.name not in filtered_tests:
                 continue
+            test_tags = test.inputs.filters.tags if test.inputs.filters else None
+            for tag in test_tags or (None,):
+                indexed_tests = self.tag_to_tests[tag]
+                previous_count = len(indexed_tests)
+                indexed_tests.add(test)
+                possible_duplicates |= len(indexed_tests) == previous_count
 
-            # Indexing by tag
-            if test.inputs.filters and (test_tags := test.inputs.filters.tags):
-                for tag in test_tags:
-                    self.tag_to_tests[tag].add(test)
-            else:
-                self.tag_to_tests[None].add(test)
+        # Avoid hashing every definition again when indexing found no duplicates.
+        if possible_duplicates:
+            self._warn_duplicate_definitions(filtered_tests)
 
         self.indexes_built = True
+
+    def _warn_duplicate_definitions(self, filtered_tests: set[str] | None) -> None:
+        """Warn once per repeated definition in the current test selection."""
+        selected_tests = (test for test in self.tests if not filtered_tests or test.test.name in filtered_tests)
+        for test, count in Counter(selected_tests).items():
+            if count > 1:
+                logger.warning("Duplicate test definition %s occurs %d times in the catalog; it will be executed only once per device.", test.test.name, count)
 
     def clear_indexes(self) -> None:
         """Clear this AntaCatalog instance indexes."""
