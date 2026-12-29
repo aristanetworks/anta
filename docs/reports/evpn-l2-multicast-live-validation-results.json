@@ -1,0 +1,104 @@
+[
+    {
+        "name": "acc1",
+        "test": "VerifyEVPNMulticastMapping",
+        "categories": [
+            "evpn",
+            "multicast"
+        ],
+        "description": "Verifies the EVPN multicast encapsulation mapping and S-PMSI advertisement.",
+        "result": "success",
+        "messages": [],
+        "atomic_results": [],
+        "custom_field": null
+    },
+    {
+        "name": "acc1",
+        "test": "VerifyIGMPSnoopingVlanState",
+        "categories": [
+            "multicast"
+        ],
+        "description": "Verifies the requested IGMP snooping and forwarding state for each VLAN.",
+        "result": "success",
+        "messages": [],
+        "atomic_results": [],
+        "custom_field": null
+    },
+    {
+        "name": "acc2",
+        "test": "VerifyEVPNMulticastMapping",
+        "categories": [
+            "evpn",
+            "multicast"
+        ],
+        "description": "Verifies the EVPN multicast encapsulation mapping and S-PMSI advertisement.",
+        "result": "success",
+        "messages": [],
+        "atomic_results": [],
+        "custom_field": null
+    },
+    {
+        "name": "acc2",
+        "test": "VerifyIGMPSnoopingVlanState",
+        "categories": [
+            "multicast"
+        ],
+        "description": "Verifies the requested IGMP snooping and forwarding state for each VLAN.",
+        "result": "success",
+        "messages": [],
+        "atomic_results": [],
+        "custom_field": null
+    },
+    {
+        "name": "acc4",
+        "test": "VerifyEVPNMulticastMapping",
+        "categories": [
+            "evpn",
+            "multicast"
+        ],
+        "description": "Verifies the EVPN multicast encapsulation mapping and S-PMSI advertisement.",
+        "result": "success",
+        "messages": [],
+        "atomic_results": [],
+        "custom_field": null
+    },
+    {
+        "name": "acc4",
+        "test": "VerifyIGMPSnoopingVlanState",
+        "categories": [
+            "multicast"
+        ],
+        "description": "Verifies the requested IGMP snooping and forwarding state for each VLAN.",
+        "result": "success",
+        "messages": [],
+        "atomic_results": [],
+        "custom_field": null
+    },
+    {
+        "name": "acc4",
+        "test": "VerifyEVPNMulticastDecapRoute",
+        "categories": [
+            "evpn",
+            "multicast",
+            "pim"
+        ],
+        "description": "Verifies receiver-side EVPN decapsulation joins against underlay PIM routes.",
+        "result": "success",
+        "messages": [],
+        "atomic_results": [],
+        "custom_field": null
+    },
+    {
+        "name": "acc4",
+        "test": "VerifyIGMPSnoopingGroupMemberships",
+        "categories": [
+            "multicast",
+            "igmp"
+        ],
+        "description": "Verifies IGMP group memberships on the requested VLANs and receiver interfaces.",
+        "result": "success",
+        "messages": [],
+        "atomic_results": [],
+        "custom_field": null
+    }
+]
