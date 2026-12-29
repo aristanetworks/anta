@@ -1,0 +1,37 @@
+anta.tests.multicast:
+  - VerifyIGMPSnoopingVlanState:
+      vlans:
+        102:
+          snooping_enabled: true
+          pruning_active: true
+          evpn_proxy_active: true
+          flooding_traffic: false
+      filters:
+        tags: [mcast-vlan102]
+  - VerifyIGMPSnoopingGroupMemberships:
+      memberships:
+        - vlan: 102
+          group: 225.0.1.4
+          interface: Ethernet29
+      filters:
+        tags: [mcast-acc4]
+anta.tests.evpn:
+  - VerifyEVPNMulticastMapping:
+      mappings:
+        - vlan: 102
+          vni: 10102
+          underlay_group: 235.0.0.102
+      filters:
+        tags: [mcast-vlan102]
+  - VerifyEVPNMulticastDecapRoute:
+      trees:
+        - vlan: 102
+          group: 235.0.0.102
+          source: 10.255.2.1
+          incoming_interfaces: [Ethernet25]
+        - vlan: 102
+          group: 235.0.0.102
+          source: 10.255.2.2
+          incoming_interfaces: [Ethernet25]
+      filters:
+        tags: [mcast-acc4]

@@ -340,6 +340,23 @@ anta.tests.cvx:
       # Verify if all MCS server mounts are in a MountComplete state.
       connections_count: 100
 anta.tests.evpn:
+  - VerifyEVPNMulticastDecapRoute:
+      # Verifies receiver-side EVPN decapsulation joins against underlay PIM routes.
+      trees:
+        - vlan: 100
+          group: 239.0.0.100
+          source: 192.0.2.10
+          incoming_interfaces: [Ethernet1]
+        - vlan: 100
+          group: 239.0.0.100
+          source: 192.0.2.11
+          incoming_interfaces: [Ethernet2]
+  - VerifyEVPNMulticastMapping:
+      # Verifies the EVPN multicast encapsulation mapping and S-PMSI advertisement.
+      mappings:
+        - vlan: 100
+          vni: 10100
+          underlay_group: 239.0.0.100
   - VerifyEVPNSanity:
       # Verifies there are no EVPN sanity-check inconsistencies.
       warning_as_failure: true
@@ -731,6 +748,23 @@ anta.tests.multicast:
   - VerifyIGMPSnoopingGlobal:
       # Verifies the IGMP snooping global status.
       enabled: True
+  - VerifyIGMPSnoopingGroupMemberships:
+      # Verifies IGMP group memberships on the requested VLANs and receiver interfaces.
+      memberships:
+        - vlan: 100
+          group: 232.1.1.1
+          interface: Ethernet1
+          filter_mode: INCLUDE
+          sources:
+            - 192.0.2.10
+  - VerifyIGMPSnoopingVlanState:
+      # Verifies the requested IGMP snooping and forwarding state for each VLAN.
+      vlans:
+        102:
+          snooping_enabled: True
+          pruning_active: True
+          evpn_proxy_active: True
+          flooding_traffic: False
   - VerifyIGMPSnoopingVlans:
       # Verifies the IGMP snooping status for the provided VLANs.
       vlans:

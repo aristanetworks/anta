@@ -1,0 +1,49 @@
+# Sanitized EOS excerpts collected on 2026-12-29 after the final NRFU run.
+# Device FQDNs, unrelated rows, and full configurations are omitted.
+
+[acc1, acc2, acc4] show ip igmp snooping (VLAN 102 fields)
+{
+  "igmpSnoopingState": "enabled",
+  "pruningActive": true,
+  "proxyActive": false,
+  "evpnProxyActive": true,
+  "floodingTraffic": false
+}
+
+[acc4] show ip igmp snooping groups detail
+VLAN  Group            Source           Mode  Uptime       Members
+102   225.0.1.4        *                -     5d23h34m24   Et29
+
+[acc1] show multicast ipv4 evpn encap
+102     *     *      235.0.0.102 10.255.2.1   PIM-SSM     local
+[acc1] show bgp evpn route-type spmsi detail
+PMSI Tunnel: PIM-SSM Tree, VNI: 10102, Leaf Information Required: false, Tunnel ID: 10.255.2.1, 235.0.0.102
+
+[acc2] show multicast ipv4 evpn encap
+102     *     *      235.0.0.102 10.255.2.2   PIM-SSM     local
+[acc2] show bgp evpn route-type spmsi detail
+PMSI Tunnel: PIM-SSM Tree, VNI: 10102, Leaf Information Required: false, Tunnel ID: 10.255.2.2, 235.0.0.102
+
+[acc4] show multicast ipv4 evpn encap
+102  *     *      235.0.0.102  10.255.1.8   PIM-SSM     local
+[acc4] show bgp evpn route-type spmsi detail
+PMSI Tunnel: PIM-SSM Tree, VNI: 10102, Leaf Information Required: false, Tunnel ID: 10.255.2.1, 235.0.0.102
+
+[acc4] show ip igmp snooping groups detail
+102   225.0.1.4        *                -     5d23h34m24   Et29
+
+[acc4] show multicast ipv4 evpn decap joined
+Ethernet25  235.0.0.102  10.255.2.1
+Ethernet25  235.0.0.102  10.255.2.2
+
+[acc4] show ip mroute detail (235.0.0.102)
+  10.255.2.1, 6:50:33, flags: SP
+    Incoming interface: Ethernet25
+    Outgoing interface list:
+      Vlan102*
+    Upstream joined state: upJoined
+  10.255.2.2, 5d23h, flags: SP
+    Incoming interface: Ethernet25
+    Outgoing interface list:
+      Vlan102*
+    Upstream joined state: upJoined
