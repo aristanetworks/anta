@@ -27,10 +27,13 @@ _ENCAP_GROUP_COLUMN = 3
 _DECAP_COLUMNS = ("interface", "group", "source")
 _DECAP_INTERFACE_PATTERN = re.compile(r"^(?:Ethernet|Et|Port-Channel|Po|Vlan|Loopback|Management|Tunnel)\S*$", re.IGNORECASE)
 _MROUTE_GROUP_PATTERN = re.compile(r"^\s*(?P<group>\d{1,3}(?:\.\d{1,3}){3})\s*$")
-_MROUTE_SOURCE_PATTERN = re.compile(r"^\s+(?P<source>\d{1,3}(?:\.\d{1,3}){3})\s*,\s*[^,]+,\s*flags:\s*\S+\s*$", re.IGNORECASE)
+_MROUTE_SOURCE_FIELD_COUNT = 3
 _MROUTE_INCOMING_PATTERN = re.compile(r"^\s*Incoming interface:\s*(?P<interface>\S+)\s*$", re.IGNORECASE)
 _MROUTE_JOINED_PATTERN = re.compile(r"^\s*Upstream joined state:\s*(?P<state>\S+)\s*$", re.IGNORECASE)
 _MROUTE_INTERFACE_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9/_.:-]*\*?")
+_SPMSI_VNI_PATTERN = re.compile(r"\bVNI:\s*(\d+)\b", re.IGNORECASE)
+_SPMSI_GROUP_PATTERN = re.compile(r"\bGroup:\s*(\d{1,3}(?:\.\d{1,3}){3})\b", re.IGNORECASE)
+_IPV4_ADDRESS_PATTERN = re.compile(r"\b(\d{1,3}(?:\.\d{1,3}){3})\b")
 
 
 @dataclass
@@ -379,36 +382,44 @@ class VerifyEVPNMulticastMapping(AntaTest):
         return rows, None
 
     @staticmethod
-    def _parse_spmsi_output(output: str) -> tuple[list[tuple[int, IPv4Address]], str | None]:
+    def _parse_spmsi_tunnel_line(line: str) -> tuple[int, IPv4Address] | None:
+        """Parse one advertised VNI and multicast group from an S-PMSI detail line."""
+        vni_match = _SPMSI_VNI_PATTERN.search(line)
+        if vni_match is None:
+            return None
+
+        group_match = _SPMSI_GROUP_PATTERN.search(line)
+        group_value = group_match.group(1) if group_match is not None else None
+        if group_value is None:
+            marker = "tunnel id:"
+            tunnel_id_position = line.casefold().find(marker)
+            if tunnel_id_position < 0:
+                return None
+            tunnel_id = line[tunnel_id_position + len(marker) :]
+            tunnel_addresses = _IPV4_ADDRESS_PATTERN.findall(tunnel_id)
+            if not tunnel_addresses:
+                return None
+            # EOS encodes the local source and underlay group after Tunnel ID; the group is last.
+            group_value = tunnel_addresses[-1]
+
+        try:
+            return int(vni_match.group(1)), IPv4Address(group_value)
+        except ValueError:
+            return None
+
+    @classmethod
+    def _parse_spmsi_output(cls, output: str) -> tuple[list[tuple[int, IPv4Address]], str | None]:
         """Parse advertised VNI and multicast group pairs from S-PMSI details."""
         rows: list[tuple[int, IPv4Address]] = []
-        vni_pattern = re.compile(r"\bVNI:\s*(\d+)\b", re.IGNORECASE)
-        group_pattern = re.compile(r"\bGroup:\s*(\d{1,3}(?:\.\d{1,3}){3})\b", re.IGNORECASE)
-        ipv4_pattern = re.compile(r"\b(\d{1,3}(?:\.\d{1,3}){3})\b")
-        recognized_output = False
         for line_number, line in enumerate(output.splitlines(), start=1):
             if "PMSI Tunnel:" not in line:
                 continue
-            recognized_output = True
-            vni_match = vni_pattern.search(line)
-            if vni_match is None:
+            row = cls._parse_spmsi_tunnel_line(line)
+            if row is None:
                 return [], f"Unable to parse EVPN S-PMSI output at line {line_number}"
+            rows.append(row)
 
-            group_match = group_pattern.search(line)
-            group_value = group_match.group(1) if group_match is not None else None
-            if group_value is None:
-                tunnel_id_match = re.search(r"\bTunnel ID:\s*(?P<value>.*)$", line, re.IGNORECASE)
-                tunnel_addresses = ipv4_pattern.findall(tunnel_id_match.group("value")) if tunnel_id_match is not None else []
-                if not tunnel_addresses:
-                    return [], f"Unable to parse EVPN S-PMSI output at line {line_number}"
-                # EOS encodes the local source and underlay group after Tunnel ID; the group is last.
-                group_value = tunnel_addresses[-1]
-            try:
-                rows.append((int(vni_match.group(1)), IPv4Address(group_value)))
-            except ValueError:
-                return [], f"Unable to parse EVPN S-PMSI output at line {line_number}"
-
-        if not recognized_output:
+        if not rows:
             return [], "EVPN S-PMSI output contains no recognizable PMSI Tunnel details"
         return rows, None
 
@@ -498,6 +509,32 @@ class VerifyEVPNMulticastDecapRoute(AntaTest):
         """Normalize EOS's active outgoing-interface marker for comparisons."""
         return interface.rstrip("*").casefold()
 
+    @staticmethod
+    def _invalid_decap_line(fields: list[str], line_number: int) -> str | None:
+        """Return an error when a malformed row starts with an interface name."""
+        if _DECAP_INTERFACE_PATTERN.match(fields[0]):
+            return f"Unable to parse EVPN decapsulation output at line {line_number}"
+        return None
+
+    @classmethod
+    def _parse_decap_line(
+        cls, fields: list[str], line_number: int
+    ) -> tuple[tuple[str, IPv4Address, IPv4Address] | None, bool, str | None]:
+        """Parse one decapsulation output row and report whether it was recognized."""
+        if [field.casefold() for field in fields] == list(_DECAP_COLUMNS):
+            return None, True, None
+        if all(set(field) <= {"-"} for field in fields):
+            return None, False, None
+        if len(fields) != len(_DECAP_COLUMNS):
+            return None, False, cls._invalid_decap_line(fields, line_number)
+
+        try:
+            group = IPv4Address(fields[1])
+            source = IPv4Address(fields[2])
+        except ValueError:
+            return None, False, cls._invalid_decap_line(fields, line_number)
+        return (cls._normalize_interface(fields[0]), group, source), True, None
+
     @classmethod
     def _parse_decap_output(cls, output: str) -> tuple[set[tuple[str, IPv4Address, IPv4Address]], str | None]:
         """Parse receiver interface, group, and source rows from EVPN decap output."""
@@ -507,23 +544,13 @@ class VerifyEVPNMulticastDecapRoute(AntaTest):
             fields = line.split()
             if not fields:
                 continue
-            if [field.casefold() for field in fields] == list(_DECAP_COLUMNS):
+            join, recognized_line, error = cls._parse_decap_line(fields, line_number)
+            if error is not None:
+                return joins, error
+            if recognized_line:
                 recognized_output = True
-                continue
-            if all(set(field) <= {"-"} for field in fields):
-                continue
-            if len(fields) == len(_DECAP_COLUMNS):
-                try:
-                    group = IPv4Address(fields[1])
-                    source = IPv4Address(fields[2])
-                except ValueError:
-                    if _DECAP_INTERFACE_PATTERN.match(fields[0]):
-                        return joins, f"Unable to parse EVPN decapsulation output at line {line_number}"
-                    continue
-                recognized_output = True
-                joins.add((cls._normalize_interface(fields[0]), group, source))
-            elif _DECAP_INTERFACE_PATTERN.match(fields[0]):
-                return joins, f"Unable to parse EVPN decapsulation output at line {line_number}"
+            if join is not None:
+                joins.add(join)
 
         if not recognized_output:
             return joins, "EVPN decapsulation output format is not recognized"
@@ -539,13 +566,18 @@ class VerifyEVPNMulticastDecapRoute(AntaTest):
             except ValueError:
                 return None, f"Unable to parse PIM multicast route output at line {line_number}"
 
-        match = _MROUTE_SOURCE_PATTERN.match(line)
-        if match:
-            try:
-                return ("source", IPv4Address(match.group("source"))), None
-            except ValueError:
-                return None, f"Unable to parse PIM multicast route output at line {line_number}"
-        return None, None
+        source_fields = line.split(",", maxsplit=_MROUTE_SOURCE_FIELD_COUNT - 1)
+        if (
+            len(source_fields) != _MROUTE_SOURCE_FIELD_COUNT
+            or not line[:1].isspace()
+            or not source_fields[1].strip()
+            or not source_fields[2].lstrip().casefold().startswith("flags:")
+        ):
+            return None, None
+        try:
+            return ("source", IPv4Address(source_fields[0].strip())), None
+        except ValueError:
+            return None, f"Unable to parse PIM multicast route output at line {line_number}"
 
     @classmethod
     def _parse_mroute_detail(cls, line: str, route: _PIMRoute, *, reading_outgoing_interfaces: bool) -> bool:

@@ -850,6 +850,14 @@ DATA: AntaUnitTestData = {
         "inputs": {"mappings": [{"vlan": 100, "vni": 10100, "underlay_group": "239.0.0.100"}]},
         "expected": {"result": AntaTestStatus.FAILURE, "messages": ["Unable to parse EVPN S-PMSI output at line 1"]},
     },
+    (VerifyEVPNMulticastMapping, "failure-spmsi-tunnel-id-without-address"): {
+        "eos_data": [
+            "VLAN Group Source Encap Group\n100 10.0.0.2 Et1 239.0.0.100\n",
+            "  PMSI Tunnel: PIM-SSM Tree, VNI: 10100, Leaf Information Required: false, Tunnel ID: invalid\n",
+        ],
+        "inputs": {"mappings": [{"vlan": 100, "vni": 10100, "underlay_group": "239.0.0.100"}]},
+        "expected": {"result": AntaTestStatus.FAILURE, "messages": ["Unable to parse EVPN S-PMSI output at line 1"]},
+    },
     (VerifyEVPNMulticastMapping, "failure-invalid-spmsi-group"): {
         "eos_data": [
             "VLAN Group Source Encap Group\n100 10.0.0.2 Et1 239.0.0.100\n",

@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 _IGMP_MEMBERSHIP_MINIMUM_FIELDS = 5
 _IGMP_MEMBERSHIP_FILTER_MODES = {"IN": "INCLUDE", "INCLUDE": "INCLUDE", "EX": "EXCLUDE", "EXCLUDE": "EXCLUDE"}
+_IGMP_SNOOPING_COMMAND = "show ip igmp snooping"
 
 
 class VerifyIGMPSnoopingVlans(AntaTest):
@@ -43,7 +44,7 @@ class VerifyIGMPSnoopingVlans(AntaTest):
     """
 
     categories: ClassVar[list[str]] = ["multicast"]
-    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command="show ip igmp snooping", revision=1)]
+    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command=_IGMP_SNOOPING_COMMAND, revision=1)]
 
     class Input(AntaTest.Input):
         """Input model for the VerifyIGMPSnoopingVlans test."""
@@ -89,7 +90,7 @@ class VerifyIGMPSnoopingVlanState(AntaTest):
     """
 
     categories: ClassVar[list[str]] = ["multicast"]
-    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command="show ip igmp snooping", revision=1)]
+    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command=_IGMP_SNOOPING_COMMAND, revision=1)]
 
     class Input(AntaTest.Input):
         """Input model for the VerifyIGMPSnoopingVlanState test."""
@@ -179,7 +180,7 @@ class VerifyIGMPSnoopingGlobal(AntaTest):
     """
 
     categories: ClassVar[list[str]] = ["multicast"]
-    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command="show ip igmp snooping", revision=1)]
+    commands: ClassVar[list[AntaCommand | AntaTemplate]] = [AntaCommand(command=_IGMP_SNOOPING_COMMAND, revision=1)]
 
     class Input(AntaTest.Input):
         """Input model for the VerifyIGMPSnoopingGlobal test."""
