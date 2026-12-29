@@ -517,9 +517,7 @@ class VerifyEVPNMulticastDecapRoute(AntaTest):
         return None
 
     @classmethod
-    def _parse_decap_line(
-        cls, fields: list[str], line_number: int
-    ) -> tuple[tuple[str, IPv4Address, IPv4Address] | None, bool, str | None]:
+    def _parse_decap_line(cls, fields: list[str], line_number: int) -> tuple[tuple[str, IPv4Address, IPv4Address] | None, bool, str | None]:
         """Parse one decapsulation output row and report whether it was recognized."""
         if [field.casefold() for field in fields] == list(_DECAP_COLUMNS):
             return None, True, None
