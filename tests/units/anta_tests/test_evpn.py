@@ -945,9 +945,7 @@ DATA: AntaUnitTestData = {
         },
         "expected": {
             "result": AntaTestStatus.FAILURE,
-            "messages": [
-                "EVPN decapsulation join for (192.0.2.10,239.0.0.100) does not match the PIM route incoming interface"
-            ],
+            "messages": ["EVPN decapsulation join for (192.0.2.10,239.0.0.100) does not match the PIM route incoming interface"],
         },
     },
 }
