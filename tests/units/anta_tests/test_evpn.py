@@ -5,10 +5,18 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
+
+import pytest
+from pydantic import BaseModel, ValidationError
 
 from anta.result_manager.models import AntaTestStatus
-from anta.tests.evpn import VerifyEVPNMulticastDecapRoute, VerifyEVPNMulticastMapping, VerifyEVPNSanity, VerifyEVPNType5Routes
+from anta.tests.evpn import (
+    VerifyEVPNMulticastDecapRoute,
+    VerifyEVPNMulticastMapping,
+    VerifyEVPNSanity,
+    VerifyEVPNType5Routes,
+)
 from tests.units.anta_tests import test  # noqa: F401 - Pytest collects this imported test function.
 
 if TYPE_CHECKING:
@@ -760,4 +768,212 @@ DATA: AntaUnitTestData = {
         "inputs": {"trees": [{"vlan": 100, "group": "239.0.0.100", "source": "192.0.2.10", "incoming_interfaces": ["Ethernet1"]}]},
         "expected": {"result": AntaTestStatus.FAILURE, "messages": ["EVPN decapsulation output is missing or empty"]},
     },
+    (VerifyEVPNMulticastMapping, "success-multiple-mappings-with-blank-lines"): {
+        "eos_data": [
+            (
+                "VLAN Group Source Encap Group Encap Source Tunnel Type Domain\n"
+                "\n"
+                "100 10.0.0.2 Ethernet1 239.0.0.100 192.0.2.10 PIM-SSM local\n"
+                "101 10.0.0.3 Ethernet2 239.0.0.101 192.0.2.11 PIM-SSM local\n"
+            ),
+            (
+                "Route Distinguisher: 10.0.0.1:10100\n"
+                "  PMSI Tunnel: PIM-SSM Tree, VNI: 10100, Group: 239.0.0.100\n"
+                "Route Distinguisher: 10.0.0.1:10101\n"
+                "  PMSI Tunnel: PIM-SSM Tree, VNI: 10101, Group: 239.0.0.101\n"
+            ),
+        ],
+        "inputs": {
+            "mappings": [
+                {"vlan": 100, "vni": 10100, "underlay_group": "239.0.0.100"},
+                {"vlan": 101, "vni": 10101, "underlay_group": "239.0.0.101"},
+            ]
+        },
+        "expected": {"result": AntaTestStatus.SUCCESS},
+    },
+    (VerifyEVPNMulticastMapping, "failure-empty-encapsulation-output"): {
+        "eos_data": ["", "  PMSI Tunnel: PIM-SSM Tree, VNI: 10100, Group: 239.0.0.100\n"],
+        "inputs": {"mappings": [{"vlan": 100, "vni": 10100, "underlay_group": "239.0.0.100"}]},
+        "expected": {"result": AntaTestStatus.FAILURE, "messages": ["EVPN multicast encapsulation output is missing or empty"]},
+    },
+    (VerifyEVPNMulticastMapping, "failure-empty-spmsi-output"): {
+        "eos_data": ["VLAN Group Source Encap Group\n100 10.0.0.2 Et1 239.0.0.100\n", ""],
+        "inputs": {"mappings": [{"vlan": 100, "vni": 10100, "underlay_group": "239.0.0.100"}]},
+        "expected": {"result": AntaTestStatus.FAILURE, "messages": ["EVPN S-PMSI output is missing or empty"]},
+    },
+    (VerifyEVPNMulticastMapping, "failure-short-encapsulation-row"): {
+        "eos_data": [
+            "VLAN Group Source Encap Group\n100 10.0.0.2\n",
+            "  PMSI Tunnel: PIM-SSM Tree, VNI: 10100, Group: 239.0.0.100\n",
+        ],
+        "inputs": {"mappings": [{"vlan": 100, "vni": 10100, "underlay_group": "239.0.0.100"}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Unable to parse EVPN multicast encapsulation output at line 2"],
+        },
+    },
+    (VerifyEVPNMulticastMapping, "failure-invalid-encapsulation-group"): {
+        "eos_data": [
+            "VLAN Group Source Encap Group\n100 10.0.0.2 Et1 invalid\n",
+            "  PMSI Tunnel: PIM-SSM Tree, VNI: 10100, Group: 239.0.0.100\n",
+        ],
+        "inputs": {"mappings": [{"vlan": 100, "vni": 10100, "underlay_group": "239.0.0.100"}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Unable to parse EVPN multicast encapsulation output at line 2"],
+        },
+    },
+    (VerifyEVPNMulticastMapping, "failure-no-spmsi-tunnel-details"): {
+        "eos_data": [
+            "VLAN Group Source Encap Group\n100 10.0.0.2 Et1 239.0.0.100\n",
+            "No S-PMSI routes are advertised\n",
+        ],
+        "inputs": {"mappings": [{"vlan": 100, "vni": 10100, "underlay_group": "239.0.0.100"}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["EVPN S-PMSI output contains no recognizable PMSI Tunnel details"],
+        },
+    },
+    (VerifyEVPNMulticastMapping, "failure-spmsi-tunnel-without-vni"): {
+        "eos_data": [
+            "VLAN Group Source Encap Group\n100 10.0.0.2 Et1 239.0.0.100\n",
+            "  PMSI Tunnel: PIM-SSM Tree, Group: 239.0.0.100\n",
+        ],
+        "inputs": {"mappings": [{"vlan": 100, "vni": 10100, "underlay_group": "239.0.0.100"}]},
+        "expected": {"result": AntaTestStatus.FAILURE, "messages": ["Unable to parse EVPN S-PMSI output at line 1"]},
+    },
+    (VerifyEVPNMulticastMapping, "failure-spmsi-tunnel-without-group"): {
+        "eos_data": [
+            "VLAN Group Source Encap Group\n100 10.0.0.2 Et1 239.0.0.100\n",
+            "  PMSI Tunnel: PIM-SSM Tree, VNI: 10100, Leaf Information Required: false\n",
+        ],
+        "inputs": {"mappings": [{"vlan": 100, "vni": 10100, "underlay_group": "239.0.0.100"}]},
+        "expected": {"result": AntaTestStatus.FAILURE, "messages": ["Unable to parse EVPN S-PMSI output at line 1"]},
+    },
+    (VerifyEVPNMulticastMapping, "failure-invalid-spmsi-group"): {
+        "eos_data": [
+            "VLAN Group Source Encap Group\n100 10.0.0.2 Et1 239.0.0.100\n",
+            "  PMSI Tunnel: PIM-SSM Tree, VNI: 10100, Group: 999.0.0.1\n",
+        ],
+        "inputs": {"mappings": [{"vlan": 100, "vni": 10100, "underlay_group": "239.0.0.100"}]},
+        "expected": {"result": AntaTestStatus.FAILURE, "messages": ["Unable to parse EVPN S-PMSI output at line 1"]},
+    },
+    (VerifyEVPNMulticastDecapRoute, "failure-empty-pim-output"): {
+        "eos_data": [DECAP_JOIN_SINGLE, ""],
+        "inputs": {"trees": [{"vlan": 100, "group": "239.0.0.100", "source": "192.0.2.10", "incoming_interfaces": ["Ethernet1"]}]},
+        "expected": {"result": AntaTestStatus.FAILURE, "messages": ["PIM multicast route output is missing or empty"]},
+    },
+    (VerifyEVPNMulticastDecapRoute, "success-ignores-summary-row-and-normalizes-interface-case"): {
+        "eos_data": [
+            "Interface Group Source\n\nSummary line ignored\nethernet1 239.0.0.100 192.0.2.10\n",
+            (
+                "PIM Sparse Mode Multicast Routing Table\n"
+                "239.0.0.100\n"
+                "  192.0.2.10, 00:01:00, flags: SP\n"
+                "    Incoming interface: ethernet1\n"
+                "    Outgoing interface list:\n"
+                "      <none>\n"
+                "      vlan100*\n"
+                "    Upstream joined state: upjoined\n"
+            ),
+        ],
+        "inputs": {"trees": [{"vlan": 100, "group": "239.0.0.100", "source": "192.0.2.10", "incoming_interfaces": ["Ethernet1"]}]},
+        "expected": {"result": AntaTestStatus.SUCCESS},
+    },
+    (VerifyEVPNMulticastDecapRoute, "failure-malformed-decap-address"): {
+        "eos_data": ["Interface Group Source\nEthernet1 not-an-ip 192.0.2.10\n", PIM_ROUTE_SINGLE],
+        "inputs": {"trees": [{"vlan": 100, "group": "239.0.0.100", "source": "192.0.2.10", "incoming_interfaces": ["Ethernet1"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Unable to parse EVPN decapsulation output at line 2"],
+        },
+    },
+    (VerifyEVPNMulticastDecapRoute, "failure-short-decap-row"): {
+        "eos_data": ["Interface Group Source\nEthernet1 239.0.0.100\n", PIM_ROUTE_SINGLE],
+        "inputs": {"trees": [{"vlan": 100, "group": "239.0.0.100", "source": "192.0.2.10", "incoming_interfaces": ["Ethernet1"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Unable to parse EVPN decapsulation output at line 2"],
+        },
+    },
+    (VerifyEVPNMulticastDecapRoute, "failure-pim-source-before-group"): {
+        "eos_data": [DECAP_JOIN_SINGLE, "  192.0.2.10, 00:01:00, flags: SP\n"],
+        "inputs": {"trees": [{"vlan": 100, "group": "239.0.0.100", "source": "192.0.2.10", "incoming_interfaces": ["Ethernet1"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["PIM multicast route source appears before its group at line 1"],
+        },
+    },
+    (VerifyEVPNMulticastDecapRoute, "failure-invalid-pim-group"): {
+        "eos_data": [DECAP_JOIN_SINGLE, "999.0.0.100\n"],
+        "inputs": {"trees": [{"vlan": 100, "group": "239.0.0.100", "source": "192.0.2.10", "incoming_interfaces": ["Ethernet1"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Unable to parse PIM multicast route output at line 1"],
+        },
+    },
+    (VerifyEVPNMulticastDecapRoute, "failure-invalid-pim-source"): {
+        "eos_data": [DECAP_JOIN_SINGLE, "239.0.0.100\n  999.0.0.10, 00:01:00, flags: SP\n"],
+        "inputs": {"trees": [{"vlan": 100, "group": "239.0.0.100", "source": "192.0.2.10", "incoming_interfaces": ["Ethernet1"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Unable to parse PIM multicast route output at line 2"],
+        },
+    },
+    (VerifyEVPNMulticastDecapRoute, "failure-unrecognized-pim-output"): {
+        "eos_data": [DECAP_JOIN_SINGLE, "PIM Sparse Mode Multicast Routing Table\n"],
+        "inputs": {"trees": [{"vlan": 100, "group": "239.0.0.100", "source": "192.0.2.10", "incoming_interfaces": ["Ethernet1"]}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["PIM multicast route output format is not recognized"],
+        },
+    },
+    (VerifyEVPNMulticastDecapRoute, "failure-pim-interface-not-correlated-to-decap-join"): {
+        "eos_data": [
+            "Interface Group Source\nEthernet1 239.0.0.100 192.0.2.10\n",
+            PIM_ROUTE_SINGLE.replace("Incoming interface: Ethernet1", "Incoming interface: Ethernet2"),
+        ],
+        "inputs": {
+            "trees": [
+                {
+                    "vlan": 100,
+                    "group": "239.0.0.100",
+                    "source": "192.0.2.10",
+                    "incoming_interfaces": ["Ethernet1", "Ethernet2"],
+                }
+            ]
+        },
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": [
+                "EVPN decapsulation join for (192.0.2.10,239.0.0.100) does not match the PIM route incoming interface"
+            ],
+        },
+    },
 }
+
+
+@pytest.mark.parametrize(
+    ("input_model", "inputs", "message"),
+    [
+        (
+            VerifyEVPNMulticastMapping.Input,
+            {"mappings": [{"vlan": 100, "vni": 10100, "underlay_group": "192.0.2.1"}]},
+            "Underlay group must be an IPv4 multicast address",
+        ),
+        (
+            VerifyEVPNMulticastDecapRoute.Input,
+            {"trees": [{"vlan": 100, "group": "192.0.2.1", "source": "192.0.2.10", "incoming_interfaces": ["Ethernet1"]}]},
+            "Group must be an IPv4 multicast address",
+        ),
+        (
+            VerifyEVPNMulticastDecapRoute.Input,
+            {"trees": [{"vlan": 100, "group": "239.0.0.100", "source": "192.0.2.10", "incoming_interfaces": [" "]}]},
+            "Incoming interface names cannot be empty",
+        ),
+    ],
+)
+def test_invalid_evpn_multicast_inputs(input_model: type[BaseModel], inputs: dict[str, Any], message: str) -> None:
+    """Reject non-multicast groups and empty incoming interfaces."""
+    with pytest.raises(ValidationError, match=message):
+        input_model.model_validate(inputs)

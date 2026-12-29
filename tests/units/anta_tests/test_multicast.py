@@ -5,7 +5,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
+
+import pytest
+from pydantic import BaseModel, ValidationError
 
 from anta.result_manager.models import AntaTestStatus
 from anta.tests.multicast import (
@@ -331,4 +334,93 @@ DATA: AntaUnitTestData = {
         "inputs": {"enabled": True},
         "expected": {"result": AntaTestStatus.FAILURE, "messages": ["IGMP state is not valid - Expected: enabled Actual: disabled"]},
     },
+    (VerifyIGMPSnoopingVlanState, "failure-unstructured-output"): {
+        "eos_data": ["unexpected command output"],
+        "inputs": {"vlans": {102: {"pruning_active": True}}},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["IGMP snooping output is missing or is not structured data"],
+        },
+    },
+    (VerifyIGMPSnoopingVlanState, "failure-missing-vlan-data"): {
+        "eos_data": [{"vlans": []}],
+        "inputs": {"vlans": {102: {"pruning_active": True}}},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["IGMP snooping output does not contain VLAN state data"],
+        },
+    },
+    (VerifyIGMPSnoopingGroupMemberships, "success-exclude-port-channel-membership"): {
+        "eos_data": ["Vlan Group Source Type Ports\n\n102 232.1.1.1 192.0.2.10 EX Po12\n"],
+        "inputs": {
+            "memberships": [
+                {
+                    "vlan": 102,
+                    "group": "232.1.1.1",
+                    "interface": "Port-Channel12",
+                    "filter_mode": "EXCLUDE",
+                    "sources": ["192.0.2.10"],
+                }
+            ]
+        },
+        "expected": {"result": AntaTestStatus.SUCCESS},
+    },
+    (VerifyIGMPSnoopingGroupMemberships, "success-membership-without-mode-or-sources"): {
+        "eos_data": ["Vlan Group Source Type Ports\n\n102 225.0.1.4 * - Po12\n"],
+        "inputs": {"memberships": [{"vlan": 102, "group": "225.0.1.4", "interface": "Port-Channel12"}]},
+        "expected": {"result": AntaTestStatus.SUCCESS},
+    },
+    (VerifyIGMPSnoopingGroupMemberships, "failure-short-membership-row"): {
+        "eos_data": ["Vlan Group Source Type Ports\n102 232.1.1.1\n"],
+        "inputs": {"memberships": [{"vlan": 102, "group": "232.1.1.1", "interface": "Ethernet1"}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Unable to parse IGMP snooping groups output at line 2"],
+        },
+    },
+    (VerifyIGMPSnoopingGroupMemberships, "failure-invalid-membership-group"): {
+        "eos_data": ["Vlan Group Source Type Ports\n102 999.0.0.1 192.0.2.10 IN Et1\n"],
+        "inputs": {"memberships": [{"vlan": 102, "group": "232.1.1.1", "interface": "Ethernet1"}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Unable to parse IGMP snooping groups output at line 2"],
+        },
+    },
+    (VerifyIGMPSnoopingGroupMemberships, "failure-invalid-membership-source"): {
+        "eos_data": ["Vlan Group Source Type Ports\n102 232.1.1.1 999.0.0.1 IN Et1\n"],
+        "inputs": {"memberships": [{"vlan": 102, "group": "232.1.1.1", "interface": "Ethernet1"}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Unable to parse IGMP snooping groups output at line 2"],
+        },
+    },
+    (VerifyIGMPSnoopingGroupMemberships, "failure-invalid-membership-mode"): {
+        "eos_data": ["Vlan Group Source Type Ports\n102 232.1.1.1 192.0.2.10 UNKNOWN Et1\n"],
+        "inputs": {"memberships": [{"vlan": 102, "group": "232.1.1.1", "interface": "Ethernet1"}]},
+        "expected": {
+            "result": AntaTestStatus.FAILURE,
+            "messages": ["Unable to parse IGMP filter mode at line 2: UNKNOWN"],
+        },
+    },
 }
+
+
+@pytest.mark.parametrize(
+    ("input_model", "inputs", "message"),
+    [
+        (
+            VerifyIGMPSnoopingVlanState.Input,
+            {"vlans": {102: {}}},
+            "Each VLAN must specify at least one expected state",
+        ),
+        (
+            VerifyIGMPSnoopingGroupMemberships.Input,
+            {"memberships": [{"vlan": 102, "group": "192.0.2.1", "interface": "Ethernet1"}]},
+            "Group address must be an IPv4 multicast address",
+        ),
+    ],
+)
+def test_invalid_multicast_inputs(input_model: type[BaseModel], inputs: dict[str, Any], message: str) -> None:
+    """Reject empty VLAN expectations and non-multicast group addresses."""
+    with pytest.raises(ValidationError, match=message):
+        input_model.model_validate(inputs)
