@@ -28,15 +28,24 @@ from anta._advisory.findings.projection import project_vulnerability_result
 from anta._advisory.models import _AdvisoryMetadata, _AdvisoryVulnerability, _AdvisoryVulnerabilitySeverity
 from anta._advisory.optional_commands import OptionalCommandsMixin
 from anta._advisory.remediation import AnyOf, FixedRelease, OperationalAction, RemediationPlan, software_version_action, software_version_plan
+from anta._eos.version import EOSVersion
 from anta.decorators import preview_test_class
 
-# ADR-0003: no fixed release has been published; preserve the introduction boundaries.
+# Preserve introduction boundaries; only published fixed releases close affected trains (ADR-0003).
 HTTP2_AFFECTED_VERSIONS = (
-    VersionRule(major=4, minor=33, patch_gte=2),
-    VersionRule(major=4, minor_gte=34, minor_lte=37),
+    VersionRule(major=4, minor=33, patch_gte=2, patch_lt=12),
+    VersionRule(major=4, minor=34, patch_lt=10),
+    VersionRule(major=4, minor=35, patch_lt=8),
+    VersionRule(major=4, minor=36, patch_lt=4),
+    VersionRule(major=4, minor=37),
 )
-TLS_AFFECTED_VERSIONS = (VersionRule(major=4, minor_gte=32, minor_lte=37),)
-FIXED_RELEASES: tuple[FixedRelease, ...] = ()
+TLS_AFFECTED_VERSIONS = (VersionRule(major=4, minor=32), VersionRule(major=4, minor=33, patch_lt=2), *HTTP2_AFFECTED_VERSIONS)
+FIXED_RELEASES = (
+    FixedRelease(EOSVersion(4, 36, 4, suffix="M")),
+    FixedRelease(EOSVersion(4, 35, 8, suffix="M")),
+    FixedRelease(EOSVersion(4, 34, 10, suffix="M")),
+    FixedRelease(EOSVersion(4, 33, 12, suffix="M")),
+)
 HTTP2_FIXED_RELEASES = FIXED_RELEASES
 TLS_FIXED_RELEASES = FIXED_RELEASES
 
@@ -56,7 +65,7 @@ HOTFIX_VERSION_MATRIX = (
 
 ADVISORY = _AdvisoryMetadata(
     sa_number="0231",
-    last_updated=date(2026, 12, 9),
+    last_updated=date(2026, 12, 17),
     title="Security Advisory 0231",
     vulnerabilities=(
         _AdvisoryVulnerability(
@@ -152,10 +161,13 @@ class SA231(OptionalCommandsMixin, _AntaAdvisoryTest):
     ACL restrictions and external reachability are not assessed and cannot soften Affected to Inconclusive or Mitigated.
     Collection is limited to structured show commands; no configuration, Bash, exploit traffic, or package installation is performed.
 
-    Revision 1.1 publishes no fixed EOS release. Affected trains remain open-ended under the advisory version policy, preserving 4.33.2F
-    for the HTTP/2 issues and 4.32 for the TLS issue. This does not establish that every later patch contains the vulnerability.
-    Hotfix applicability is separately limited by both the SA's release maxima and the verified SWIX manifest. The manifest starts at
-    4.33.3 despite the SA naming 4.33.2; hotfix presence is not credited on 4.32, 4.33.0 through 4.33.2, or beyond its supported releases.
+    Revision 1.3 lists EOS 4.36.4M, 4.35.8M, 4.34.10M, and 4.33.12M as fixed for all three issues.
+    The 4.37 train and, for the TLS issue, the 4.32 train remain open-ended under the advisory version policy because no fixed releases
+    are published for those trains. The HTTP/2 introduction boundary remains 4.33.2F; the TLS issue starts in 4.32.
+
+    Hotfix recognition is qualified against the original SWIX and its verified manifest. The manifest starts at 4.33.3;
+    this test does not yet credit the updated hotfix's documented 4.33.2 support. Hotfix presence is not credited on 4.32,
+    4.33.0 through 4.33.2, or beyond the verified supported releases. Qualification of hotfix 1.0.1 is pending.
 
     Examples
     --------

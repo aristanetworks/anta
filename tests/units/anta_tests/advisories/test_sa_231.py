@@ -18,7 +18,7 @@ from anta._advisory.facts.models import FactProblemKind, FactSource, FactSourceK
 from anta._advisory.facts.software import SA231HotfixFact
 from anta._advisory.findings.models import AffectedResult, ErrorResult, MitigatedResult, NotAffectedResult, VulnerabilityResult
 from anta._advisory.optional_commands import OptionalAntaCommand
-from anta._advisory.remediation import AnyOf, ChangeSoftwareVersion, NextPublishedFixedRelease, OperationalAction, RemediationPlan, SoftwareTarget
+from anta._advisory.remediation import AnyOf, ChangeSoftwareVersion, FixedRelease, KnownFixedReleases, OperationalAction, RemediationPlan, SoftwareTarget
 from anta._advisory.results import _AdvisoryAtomicTestResult
 from anta._advisory.status import AdvisoryStatus
 from anta._eos.version import EOSVersion, parse_eos_version
@@ -45,7 +45,13 @@ IDS = ("CVE-2026-123007", "CVE-2026-123633", "CVE-2026-118899")
 SOURCE = FactSource("device metadata", FactSourceKind.DEVICE_METADATA)
 NATIVE = FactSource("show management http-server", FactSourceKind.COMMAND)
 HOTFIX_SOURCE = FactSource("show extensions", FactSourceKind.COMMAND)
-PERMANENT = RemediationPlan(ChangeSoftwareVersion(SoftwareTarget.EOS, EOSVersion(4, 35, 6, suffix="M"), NextPublishedFixedRelease()))
+EXPECTED_FIXED_RELEASES = (
+    FixedRelease(EOSVersion(4, 36, 4, suffix="M")),
+    FixedRelease(EOSVersion(4, 35, 8, suffix="M")),
+    FixedRelease(EOSVersion(4, 34, 10, suffix="M")),
+    FixedRelease(EOSVersion(4, 33, 12, suffix="M")),
+)
+PERMANENT = RemediationPlan(ChangeSoftwareVersion(SoftwareTarget.EOS, EOSVersion(4, 35, 6, suffix="M"), KnownFixedReleases(EXPECTED_FIXED_RELEASES)))
 FEATURES = ("network services", "network services", "HTTPS with TLSv1.3")
 PATCHED_MESSAGES = tuple(
     f"The device is affected but mitigated because the management HTTP server {feature} is enabled "
@@ -92,7 +98,7 @@ def test_affected_version_boundaries() -> None:
             [
                 ("4.31.99M", AffectedStatus.NOT_AFFECTED),
                 (introduction, AffectedStatus.AFFECTED),
-                ("4.35.99M", AffectedStatus.AFFECTED),
+                ("4.35.99M", AffectedStatus.NOT_AFFECTED),
                 ("4.37.1F", AffectedStatus.AFFECTED),
                 ("4.38.0F", AffectedStatus.NOT_AFFECTED),
             ],
@@ -132,7 +138,8 @@ def test_hotfix_scope_is_separate_from_affected_software(version: str, eligible:
     parsed = parse_eos_version(version).unwrap()
     assert any(rule.matches(parsed) for rule in HOTFIX_VERSION_MATRIX) is eligible
     finding = assess(version, tls=True, patched=True)
-    assert isinstance(finding, MitigatedResult if eligible else AffectedResult)
+    expected = NotAffectedResult if version == "4.35.8M" else MitigatedResult if eligible else AffectedResult
+    assert isinstance(finding, expected)
 
 
 @pytest.mark.parametrize("tls", [False, True])
@@ -280,9 +287,9 @@ async def test_http2_introduction_does_not_exclude_tls_cve() -> None:
 def test_metadata_registration_and_native_commands() -> None:
     """Expose the advisory through the catalog with the verified native commands."""
     assert ADVISORY.sa_number == "0231"
-    assert ADVISORY.last_updated == date(2026, 12, 9)
+    assert ADVISORY.last_updated == date(2026, 12, 17)
     assert tuple(v.id for v in ADVISORY.vulnerabilities) == IDS
-    assert FIXED_RELEASES == ()
+    assert FIXED_RELEASES == EXPECTED_FIXED_RELEASES
     assert SA231 in _ADVISORY_TESTS
     assert any(definition.test is SA231 for definition in get_catalog().tests)
     assert all(isinstance(command, OptionalAntaCommand) for command in SA231.commands)
@@ -293,3 +300,43 @@ def test_metadata_registration_and_native_commands() -> None:
         ("show boot-extensions", 1),
     ]
     assert all(isinstance(c, OptionalAntaCommand) and c.ofmt == "json" and c.defer_errors for c in SA231.commands)
+
+
+@pytest.mark.parametrize("tls", [False, True])
+@pytest.mark.parametrize(
+    ("version", "fixed"),
+    [
+        ("4.33.11.2M", False),
+        ("4.33.11.3M", False),
+        ("4.33.12M", True),
+        ("4.33.12.1M", True),
+        ("4.34.9.2M", False),
+        ("4.34.10M", True),
+        ("4.35.7.2M", False),
+        ("4.35.8M", True),
+        ("4.36.3.2M", False),
+        ("4.36.4M", True),
+        ("4.37.0F", False),
+        ("4.37.1F", False),
+    ],
+)
+def test_published_fixed_release_boundaries(version: str, fixed: bool, tls: bool) -> None:
+    """Apply the published fixes independently of the SWIX applicability maxima."""
+    finding = assess(version, tls=tls)
+    assert isinstance(finding, NotAffectedResult if fixed else AffectedResult)
+
+
+@pytest.mark.parametrize("version", ["4.33.12M", "4.34.10M", "4.35.8M", "4.36.4M"])
+async def test_fixed_eos_is_decisive_despite_unavailable_observations(version: str) -> None:
+    """Do not require HTTP, TLS, or SWIX evidence once EOS establishes all three fixes."""
+    device = OfflineAntaDevice("sa231-fixed-release")
+    device.version = build_eos_version(version)
+    await device.refresh()
+    instance = SA231(device=device, eos_data=[{}, {}, {}, {}])
+    await instance.test()
+    assert instance.result.result is AntaTestStatus.SUCCESS
+    for atomic in instance.result.atomic_results:
+        assert isinstance(atomic, _AdvisoryAtomicTestResult)
+        assert atomic.advisory_status is AdvisoryStatus.NOT_AFFECTED
+        assert atomic.messages == [f"The device is not affected because EOS version '{version}' is outside the affected releases."]
+        assert atomic.remediation is None
